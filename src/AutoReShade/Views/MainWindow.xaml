@@ -205,6 +205,11 @@
                 </ScrollViewer>
             </TabItem>
 
+            <!-- ============================== 1V1 STOPWATCH -->
+            <TabItem Header="1v1 stopwatch">
+                <local:StopwatchTab x:Name="StopwatchTabPanel" />
+            </TabItem>
+
             <!-- ============================== HOTKEYS -->
             <TabItem Header="Hotkeys">
                 <StackPanel Margin="8,4,16,8" MaxWidth="820" HorizontalAlignment="Left">
@@ -219,6 +224,8 @@
                             <RowDefinition Height="Auto" />
                             <RowDefinition Height="Auto" />
                             <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
                         </Grid.RowDefinitions>
                         <TextBlock Grid.Row="0" Text="Show / hide clock overlay" VerticalAlignment="Center" />
                         <TextBox Grid.Row="0" Grid.Column="1" x:Name="HotkeyToggleBox" Tag="ToggleOverlay" Margin="0,4" IsReadOnly="True" IsReadOnlyCaretVisible="False"
@@ -228,6 +235,12 @@
                                  PreviewKeyDown="OnHotkeyKeyDown" GotKeyboardFocus="OnHotkeyFocus" LostKeyboardFocus="OnHotkeyBlur" />
                         <TextBlock Grid.Row="2" Text="Choose map manually" VerticalAlignment="Center" />
                         <TextBox Grid.Row="2" Grid.Column="1" x:Name="HotkeyPickBox" Tag="PickMap" Margin="0,4" IsReadOnly="True" IsReadOnlyCaretVisible="False"
+                                 PreviewKeyDown="OnHotkeyKeyDown" GotKeyboardFocus="OnHotkeyFocus" LostKeyboardFocus="OnHotkeyBlur" />
+                        <TextBlock Grid.Row="3" Text="1v1 stopwatch: start / stop" VerticalAlignment="Center" />
+                        <TextBox Grid.Row="3" Grid.Column="1" x:Name="HotkeyStopwatchBox" Tag="StopwatchStartStop" Margin="0,4" IsReadOnly="True" IsReadOnlyCaretVisible="False"
+                                 PreviewKeyDown="OnHotkeyKeyDown" GotKeyboardFocus="OnHotkeyFocus" LostKeyboardFocus="OnHotkeyBlur" />
+                        <TextBlock Grid.Row="4" Text="1v1 stopwatch: next round" VerticalAlignment="Center" />
+                        <TextBox Grid.Row="4" Grid.Column="1" x:Name="HotkeyRoundBox" Tag="StopwatchNextRound" Margin="0,4" IsReadOnly="True" IsReadOnlyCaretVisible="False"
                                  PreviewKeyDown="OnHotkeyKeyDown" GotKeyboardFocus="OnHotkeyFocus" LostKeyboardFocus="OnHotkeyBlur" />
                     </Grid>
                     <TextBlock x:Name="HotkeyErrorsText" Foreground="{StaticResource AccentRed}" TextWrapping="Wrap" Margin="0,10,0,0" />

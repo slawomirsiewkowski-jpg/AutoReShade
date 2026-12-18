@@ -24,7 +24,8 @@ You never have to alt-tab or press anything during a match.
 - **ReShade preset per map.** Assign a preset to a whole realm, override it for single maps, and set a default preset for everything else. AutoReShade can even assign your presets for you from their file names (for example `11.MyPreset.Macmillan.ini`).
 - **Map clock overlay.** Your own clock images, shown above the game. You can change their size, opacity and position. Mouse clicks pass through the overlay, and it can stay hidden whenever the game is not the active window.
 - **Clears up after the match.** As soon as the results screen or the lobby appears, the clock disappears until the next map loads, and ReShade switches back to your default preset (you can turn that off).
-- **Hotkeys.** Show/hide the clock, move/resize the overlay, choose a map by hand.
+- **1v1 stopwatch.** A big stopwatch above the game for 1v1s (the game has no timer for them). Start/stop it with a hotkey, save each round with another, and it shows how much longer or shorter the latest round was. Mouse clicks pass through it.
+- **Hotkeys.** Show/hide the clock, move/resize the overlay, choose a map by hand, control the stopwatch.
 - **Map variants.** Knows the newer layouts such as Coal Tower II, Shelter Woods II and Mount Ormond Resort II/III, so the right clock is shown.
 - **Manual fallback.** If a loading screen was missed, press the hotkey (or use the tray menu) and pick the map from a searchable list.
 - **Display mode check.** Warns you if the game runs in exclusive Fullscreen, where no overlay can be drawn, and tells you how to fix it.
@@ -79,6 +80,8 @@ In Dead by Daylight open **Settings → Graphics** and set the window/display mo
 | Show / hide the clock overlay | `F8` |
 | Move / resize the overlay | `Shift+F8` |
 | Choose the map by hand | `F9` |
+| 1v1 stopwatch: start / stop | `F10` |
+| 1v1 stopwatch: save the round and start the next one (press twice to clear all rounds) | `Shift+F10` |
 
 You can change them on the **Hotkeys** tab.
 

@@ -34,6 +34,7 @@ public partial class MainWindow : Window
         UpdateStatus();
         _app.StateChanged += UpdateStatus;
         UpdateBannerPanel.Attach(_app.Updates);
+        StopwatchTabPanel.Attach(_app);
         IsVisibleChanged += (_, _) =>
         {
             if (!IsVisible) return;
@@ -82,6 +83,8 @@ public partial class MainWindow : Window
         HotkeyToggleBox.Text = S.Hotkeys.ToggleOverlay;
         HotkeyMoveBox.Text = S.Hotkeys.MoveOverlay;
         HotkeyPickBox.Text = S.Hotkeys.PickMap;
+        HotkeyStopwatchBox.Text = S.Hotkeys.StopwatchStartStop;
+        HotkeyRoundBox.Text = S.Hotkeys.StopwatchNextRound;
 
         DetectionEnabledBox.IsChecked = S.Detection.Enabled;
         DebugCapturesBox.IsChecked = S.Detection.SaveDebugCaptures;
@@ -518,6 +521,8 @@ public partial class MainWindow : Window
             case "ToggleOverlay": S.Hotkeys.ToggleOverlay = text; break;
             case "MoveOverlay": S.Hotkeys.MoveOverlay = text; break;
             case "PickMap": S.Hotkeys.PickMap = text; break;
+            case "StopwatchStartStop": S.Hotkeys.StopwatchStartStop = text; break;
+            case "StopwatchNextRound": S.Hotkeys.StopwatchNextRound = text; break;
         }
         _app.SettingsChanged();
     }

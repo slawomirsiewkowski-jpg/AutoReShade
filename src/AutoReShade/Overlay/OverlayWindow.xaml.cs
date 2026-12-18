@@ -199,20 +199,10 @@ public partial class OverlayWindow : Window
 
     private void KeepOnTop()
     {
-        if (_hwnd != IntPtr.Zero && IsVisible)
-            Win32.SetWindowPos(_hwnd, Win32.HWND_TOPMOST, 0, 0, 0, 0, Win32.SWP_NOMOVE | Win32.SWP_NOSIZE | Win32.SWP_NOACTIVATE);
+        if (IsVisible) OverlayWindowStyle.KeepOnTop(_hwnd);
     }
 
-    private void SetClickThrough(bool enabled)
-    {
-        if (_hwnd == IntPtr.Zero) return;
-        var style = (long)Win32.GetWindowLongPtr(_hwnd, Win32.GWL_EXSTYLE);
-        style |= Win32.WS_EX_TOOLWINDOW | Win32.WS_EX_LAYERED;
-        style = enabled
-            ? style | Win32.WS_EX_TRANSPARENT | Win32.WS_EX_NOACTIVATE
-            : style & ~(Win32.WS_EX_TRANSPARENT | Win32.WS_EX_NOACTIVATE);
-        Win32.SetWindowLongPtr(_hwnd, Win32.GWL_EXSTYLE, new IntPtr(style));
-    }
+    private void SetClickThrough(bool enabled) => OverlayWindowStyle.SetClickThrough(_hwnd, enabled);
 
     private void OnMouseLeftButtonDown(object sender, MouseButtonEventArgs e)
     {

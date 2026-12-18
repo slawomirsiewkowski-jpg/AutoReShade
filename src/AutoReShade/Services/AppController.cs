@@ -43,6 +43,7 @@ public sealed class AppController : IDisposable
         Detection = new DetectionService(paths, () => Settings, Game, Catalog, () => Overlay.ScreenArea);
         Hotkeys = new HotkeyManager();
         Tray = new TrayIcon(ShowSettings, PickMap, ToggleOverlay, Exit);
+        Stopwatch = new StopwatchService(() => Settings, Game, CurrentMonitor, SettingsChanged);
         Updates = new UpdateService(() => CurrentMap is not null && MatchEndedAt is null, Tray.ShowBalloon, Exit);
 
         _saveTimer.Tick += (_, _) => FlushSettings();
@@ -72,6 +73,7 @@ public sealed class AppController : IDisposable
     public HotkeyManager Hotkeys { get; }
     public TrayIcon Tray { get; }
     public UpdateService Updates { get; }
+    public StopwatchService Stopwatch { get; }
 
     public MapInfo? CurrentMap { get; private set; }
     public MapSource CurrentMapSource { get; private set; }
@@ -226,13 +228,16 @@ public sealed class AppController : IDisposable
         RaiseStateChanged();
     }
 
-    public void RefreshOverlay()
+    public void RefreshOverlay() =>
+        Overlay.Refresh(Settings.Overlay, CurrentMonitor(), Game.Current.IsForeground, UserWantsClock);
+
+    /// <summary>The monitor the game is on, or the primary monitor when the game is not running.</summary>
+    public Win32.RECT CurrentMonitor()
     {
         var game = Game.Current;
-        var monitor = game.IsRunning && game.Window != IntPtr.Zero
+        return game.IsRunning && game.Window != IntPtr.Zero
             ? Win32.MonitorBounds(Win32.MonitorFromWindow(game.Window, Win32.MONITOR_DEFAULTTONEAREST))
             : Win32.PrimaryMonitorBounds();
-        Overlay.Refresh(Settings.Overlay, monitor, game.IsForeground, UserWantsClock);
     }
 
     // ---------------------------------------------------------------- game
@@ -367,6 +372,8 @@ public sealed class AppController : IDisposable
             ("Show / hide clock overlay", Settings.Hotkeys.ToggleOverlay, ToggleOverlay),
             ("Move / resize overlay", Settings.Hotkeys.MoveOverlay, ToggleAdjustOverlay),
             ("Choose map manually", Settings.Hotkeys.PickMap, PickMap),
+            ("Stopwatch start / stop", Settings.Hotkeys.StopwatchStartStop, Stopwatch.StartStop),
+            ("Stopwatch next round", Settings.Hotkeys.StopwatchNextRound, Stopwatch.NextRound),
         });
         foreach (var (name, error) in Hotkeys.Errors) Log.Warn($"Hotkey \"{name}\": {error}");
     }
@@ -430,6 +437,7 @@ public sealed class AppController : IDisposable
         Game.Dispose();
         Tray.Dispose();
         Updates.Dispose();
+        Stopwatch.Dispose();
         Overlay.Close();
     }
 }

@@ -43,6 +43,27 @@ public class SettingsTests
     }
 
     [Fact]
+    public void OlderSettingsFilesGetTheStopwatchWithItsHotkeys()
+    {
+        var file = Path.Combine(Path.GetTempPath(), $"settings-{Guid.NewGuid():N}.json");
+        try
+        {
+            File.WriteAllText(file, """{ "settingsVersion": 1, "hotkeys": { "toggleOverlay": "F7" } }""");
+
+            var s = new SettingsStore(file).Load();
+
+            Assert.True(s.Stopwatch.Enabled);
+            Assert.Equal("F10", s.Hotkeys.StopwatchStartStop);
+            Assert.Equal("Shift+F10", s.Hotkeys.StopwatchNextRound);
+            Assert.Equal("F7", s.Hotkeys.ToggleOverlay);
+        }
+        finally
+        {
+            File.Delete(file);
+        }
+    }
+
+    [Fact]
     public void OlderSettingsFilesGetTheAfterMatchPresetOptionOn()
     {
         var file = Path.Combine(Path.GetTempPath(), $"settings-{Guid.NewGuid():N}.json");

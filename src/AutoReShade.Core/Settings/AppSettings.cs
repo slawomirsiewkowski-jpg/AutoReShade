@@ -27,6 +27,22 @@ public sealed class HotkeySettings
     public string ToggleOverlay { get; set; } = "F8";
     public string MoveOverlay { get; set; } = "Shift+F8";
     public string PickMap { get; set; } = "F9";
+    public string StopwatchStartStop { get; set; } = "F10";
+    public string StopwatchNextRound { get; set; } = "Shift+F10";
+}
+
+public sealed class StopwatchSettings
+{
+    public bool Enabled { get; set; } = true;
+
+    /// <summary>Horizontal centre as a fraction of the monitor width (0..1).</summary>
+    public double X { get; set; } = 0.5;
+
+    /// <summary>Top edge as a fraction of the monitor height (0..1).</summary>
+    public double Y { get; set; } = 0.02;
+
+    /// <summary>Height of the big digits as a fraction of the monitor height.</summary>
+    public double Size { get; set; } = 0.06;
 }
 
 public sealed class DetectionSettings
@@ -72,6 +88,7 @@ public sealed class AppSettings
 
     public OverlaySettings Overlay { get; set; } = new();
     public HotkeySettings Hotkeys { get; set; } = new();
+    public StopwatchSettings Stopwatch { get; set; } = new();
     public DetectionSettings Detection { get; set; } = new();
 
     public bool StartMinimized { get; set; }
