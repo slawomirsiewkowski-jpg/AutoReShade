@@ -56,6 +56,8 @@ public sealed class ObsOutputWriter(string folder)
             if (Path.GetExtension(clockPath).Equals(".png", StringComparison.OrdinalIgnoreCase))
             {
                 File.Copy(clockPath, target, overwrite: true);
+                // A copy keeps the original's time, and OBS reloads only when the time changes.
+                File.SetLastWriteTimeUtc(target, DateTime.UtcNow);
                 return true;
             }
             using var image = Image.FromFile(clockPath);

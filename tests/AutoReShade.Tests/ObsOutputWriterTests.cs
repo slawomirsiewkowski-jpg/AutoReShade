@@ -39,6 +39,18 @@ public sealed class ObsOutputWriterTests : IDisposable
     }
 
     [Fact]
+    public void TheClockFileGetsANewTimeSoObsNoticesTheChange()
+    {
+        var clock = MakeImage("Coal Tower.png", ImageFormat.Png);
+        var longAgo = new DateTime(2026, 10, 5, 13, 2, 0, DateTimeKind.Utc);
+        File.SetLastWriteTimeUtc(clock, longAgo);
+
+        _writer.ShowMap("Coal Tower", clock);
+
+        Assert.True(File.GetLastWriteTimeUtc(_writer.ClockFile) > longAgo.AddDays(1));
+    }
+
+    [Fact]
     public void TurnsAJpgClockIntoPng()
     {
         var clock = MakeImage("Gas Heaven.jpg", ImageFormat.Jpeg);
