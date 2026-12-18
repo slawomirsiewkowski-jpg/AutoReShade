@@ -4,14 +4,15 @@ using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Media.Imaging;
 using System.Windows.Threading;
+using Microsoft.Win32;
 using AutoReShade.Core;
 using AutoReShade.Core.Detection;
 using AutoReShade.Core.Game;
+using AutoReShade.Core.Localization;
 using AutoReShade.Core.Maps;
 using AutoReShade.Core.ReShade;
 using AutoReShade.Core.Settings;
 using AutoReShade.Services;
-using Microsoft.Win32;
 
 namespace AutoReShade.Views;
 
@@ -36,6 +37,7 @@ public partial class MainWindow : Window
         UpdateBannerPanel.Attach(_app.Updates);
         StopwatchTabPanel.Attach(_app);
         StreamingTabPanel.Attach(_app);
+        LanguagePickerPanel.Attach(_app);
         IsVisibleChanged += (_, _) =>
         {
             if (!IsVisible) return;
@@ -99,7 +101,7 @@ public partial class MainWindow : Window
         StartWithWindowsBox.IsChecked = SafeStartupState();
         StartMinimizedBox.IsChecked = S.StartMinimized;
         CheckWindowModeBox.IsChecked = S.CheckWindowMode;
-        DataFolderText.Text = $"Data folder: {_app.Paths.DataDir}";
+        DataFolderText.Text = Loc.F("General.DataFolder", _app.Paths.DataDir);
         VersionText.Text = $"AutoReShade {typeof(MainWindow).Assembly.GetName().Version?.ToString(3)}";
         _loading = false;
         UpdateSliderTexts();
@@ -125,7 +127,7 @@ public partial class MainWindow : Window
         foreach (var realm in _realms) realm.SetPresetFiles(_presetFiles);
 
         _loading = true;
-        var options = RealmViewModel.BuildOptions(new PresetOption("(none)", null), _presetFiles, S.DefaultPreset);
+        var options = RealmViewModel.BuildOptions(new PresetOption(Loc.T("Presets.None"), null), _presetFiles, S.DefaultPreset);
         DefaultPresetBox.ItemsSource = options;
         DefaultPresetBox.SelectedItem = options.FirstOrDefault(o => string.Equals(o.Path, S.DefaultPreset, StringComparison.OrdinalIgnoreCase)) ?? options[0];
         _loading = false;
@@ -138,16 +140,18 @@ public partial class MainWindow : Window
     {
         if (!IsLoaded && !IsVisible) return;
         var game = _app.Game.Current;
-        GameStatusText.Text = !game.IsRunning ? "Not running" : game.IsForeground ? "Running (active)" : "Running in background";
+        GameStatusText.Text = !game.IsRunning ? Loc.T("Status.NotRunning") : game.IsForeground ? Loc.T("Status.RunningActive") : Loc.T("Status.RunningBackground");
         WindowModeText.Text = WindowModeDescription(game);
 
         var map = _app.CurrentMap;
-        MapStatusText.Text = map?.DisplayName ?? (_app.MatchEndedAt is null ? "None yet" : "Match over");
+        MapStatusText.Text = map?.DisplayName ?? (_app.MatchEndedAt is null ? Loc.T("Status.NoneYet") : Loc.T("Status.MatchOver"));
         MapDetailText.Text = map is not null
-            ? $"{_app.Catalog.FindRealm(map.RealmId)?.DisplayName} - {(_app.CurrentMapSource == MapSource.Manual ? "chosen manually" : "detected")} at {_app.CurrentMapTime:HH:mm:ss}"
+            ? (_app.CurrentMapSource == MapSource.Manual
+                ? Loc.F("Status.MapChosenAt", _app.Catalog.FindRealm(map.RealmId)?.DisplayName, _app.CurrentMapTime)
+                : Loc.F("Status.MapDetectedAt", _app.Catalog.FindRealm(map.RealmId)?.DisplayName, _app.CurrentMapTime))
             : _app.MatchEndedAt is { } since
-                ? $"Match over at {since:HH:mm:ss} - the clock comes back when the next map loads"
-                : "Detected on the loading screen";
+                ? Loc.F("Status.MatchOverAt", since)
+                : Loc.T("Status.DetectedOnLoading");
         foreach (var realm in _realms)
             foreach (var row in realm.Maps)
                 row.IsCurrent = map is not null && row.Map.Id == map.Id;
@@ -155,23 +159,23 @@ public partial class MainWindow : Window
         var presets = _app.Presets;
         if (!S.PresetSwitchingEnabled)
         {
-            PresetStatusText.Text = "Switching is off";
+            PresetStatusText.Text = Loc.T("Status.SwitchingOff");
             PresetDetailText.Text = string.Empty;
         }
         else if (presets.PendingPreset is { } pending)
         {
             PresetStatusText.Text = PresetOption.LabelFor(pending);
-            PresetDetailText.Text = "Waiting for the game to be the active window";
+            PresetDetailText.Text = Loc.T("Status.WaitingForGame");
         }
         else if (presets.ActivePreset is { } active)
         {
             PresetStatusText.Text = PresetOption.LabelFor(active);
-            PresetDetailText.Text = presets.LastProblem ?? "Switched by AutoReShade";
+            PresetDetailText.Text = presets.LastProblem ?? Loc.T("Status.SwitchedByApp");
         }
         else
         {
             PresetStatusText.Text = "-";
-            PresetDetailText.Text = presets.LastProblem ?? "Switches when a map is detected";
+            PresetDetailText.Text = presets.LastProblem ?? Loc.T("Status.SwitchesOnMap");
         }
 
         UpdateProblems();
@@ -182,15 +186,15 @@ public partial class MainWindow : Window
 
     private string WindowModeDescription(GameSnapshot game)
     {
-        if (game.IsRunning && game.Mode == RuntimeWindowMode.ExclusiveFullscreen) return "Fullscreen - the clock cannot be shown";
-        if (game.IsRunning && game.Mode == RuntimeWindowMode.Borderless) return "Windowed Fullscreen - OK";
-        if (game.IsRunning && game.Mode == RuntimeWindowMode.Windowed) return "Windowed - OK";
+        if (game.IsRunning && game.Mode == RuntimeWindowMode.ExclusiveFullscreen) return Loc.T("Mode.Fullscreen");
+        if (game.IsRunning && game.Mode == RuntimeWindowMode.Borderless) return Loc.T("Mode.Borderless");
+        if (game.IsRunning && game.Mode == RuntimeWindowMode.Windowed) return Loc.T("Mode.Windowed");
         return _app.DisplayModeSetting.Mode switch
         {
-            WindowModeSetting.WindowedFullscreen => "Display mode: Windowed Fullscreen - OK",
-            WindowModeSetting.Windowed => "Display mode: Windowed - OK",
-            WindowModeSetting.Fullscreen => "Display mode: Fullscreen - change it (see General tab)",
-            _ => "Display mode: unknown",
+            WindowModeSetting.WindowedFullscreen => Loc.T("Mode.SettingBorderless"),
+            WindowModeSetting.Windowed => Loc.T("Mode.SettingWindowed"),
+            WindowModeSetting.Fullscreen => Loc.T("Mode.SettingFullscreen"),
+            _ => Loc.T("Mode.SettingUnknown"),
         };
     }
 
@@ -198,17 +202,17 @@ public partial class MainWindow : Window
     {
         var problems = new List<string>();
         if (string.IsNullOrWhiteSpace(S.ReShadeDirectory))
-            problems.Add("ReShade folder is not set. Open the ReShade tab and click \"Find automatically\" or \"Browse...\".");
+            problems.Add(Loc.T("Problems.NoReShadeFolder"));
         else if (_app.LastReShadeResult is { Success: false } bad)
             problems.Add(bad.Message);
         if (_app.GameRestartNeeded)
-            problems.Add("Restart Dead by Daylight so ReShade loads the new preset shortcuts.");
+            problems.Add(Loc.T("Problems.RestartGame"));
         if (_app.Detection.EngineError is { } engine)
             problems.Add(engine);
         if (_app.CustomMapsError is { } custom)
             problems.Add(custom);
         if (_app.DisplayModeSetting.Mode == WindowModeSetting.Fullscreen || _app.Game.Current.Mode == RuntimeWindowMode.ExclusiveFullscreen)
-            problems.Add("The game is set to Fullscreen, so the clock overlay cannot appear. Switch the game to Windowed Fullscreen (General tab explains how).");
+            problems.Add(Loc.T("Problems.Fullscreen"));
         if (_app.Presets.LastProblem is { } presetProblem)
             problems.Add(presetProblem);
 
@@ -221,17 +225,17 @@ public partial class MainWindow : Window
         var dir = S.ReShadeDirectory;
         if (string.IsNullOrWhiteSpace(dir))
         {
-            ReShadeFolderStatus.Text = "Not set.";
+            ReShadeFolderStatus.Text = Loc.T("ReShade.NotSet");
         }
         else
         {
             var info = ReShadeLocator.Inspect(dir);
             ReShadeFolderStatus.Text = info is null
-                ? "This folder does not exist."
-                : $"{(info.ReShadeVersion is { } v ? $"ReShade {v} found" : "No ReShade DLL found here")} - {(info.HasIni ? "ReShade.ini found" : "ReShade.ini missing (start the game once with ReShade)")} - {_presetFiles.Count} preset(s)";
+                ? Loc.T("ReShade.FolderMissing")
+                : $"{(info.ReShadeVersion is { } v ? Loc.F("ReShade.Found", v) : Loc.T("ReShade.NoDll"))} - {(info.HasIni ? Loc.T("ReShade.IniFound") : Loc.T("ReShade.IniMissing"))} - {Loc.F("ReShade.PresetCount", _presetFiles.Count)}";
         }
 
-        ReShadeSyncStatus.Text = _app.LastReShadeResult?.Message ?? (S.PresetSwitchingEnabled ? "Nothing saved yet." : "Automatic switching is off.");
+        ReShadeSyncStatus.Text = _app.LastReShadeResult?.Message ?? (S.PresetSwitchingEnabled ? Loc.T("ReShade.NothingSaved") : Loc.T("ReShade.SwitchingOff"));
 
         var lines = S.PresetKeySlots
             .Where(kv => kv.Value >= 0 && kv.Value < ShortcutKeyPool.Slots.Count)
@@ -246,17 +250,17 @@ public partial class MainWindow : Window
         EngineStatusText.Text = detection.EngineError is { } error
             ? error
             : detection.EngineLanguages is { } languages
-                ? $"Text reader ready (languages: {languages})."
-                : "Text reader starts when the game becomes the active window.";
+                ? Loc.F("Detection.Ready", languages)
+                : Loc.T("Detection.StartsWithGame");
 
         if (detection.LastResult is { } last && detection.LastReadTime is { } time)
         {
-            var match = last.Match.Map is { } m ? $"{m.DisplayName} ({Math.Min(1, last.Match.Score):P0})" : "no map name";
-            LastReadText.Text = $"Last read at {time:HH:mm:ss}: {match}. Text: {Shorten(string.Join(" | ", last.Lines), 160)}";
+            var match = last.Match.Map is { } m ? $"{m.DisplayName} ({Math.Min(1, last.Match.Score):P0})" : Loc.T("Detection.NoMapName");
+            LastReadText.Text = Loc.F("Detection.LastRead", time, match, Shorten(string.Join(" | ", last.Lines), 160));
         }
         else
         {
-            LastReadText.Text = "Nothing read yet.";
+            LastReadText.Text = Loc.T("Detection.NothingRead");
         }
     }
 
@@ -314,8 +318,8 @@ public partial class MainWindow : Window
         if ((sender as FrameworkElement)?.Tag is not MapRowViewModel row) return;
         var dialog = new OpenFileDialog
         {
-            Title = $"Clock image for {row.Name}",
-            Filter = "Images|*.png;*.jpg;*.jpeg;*.bmp;*.gif;*.webp|All files|*.*",
+            Title = Loc.F("Maps.ClockDialogTitle", row.Name),
+            Filter = $"{Loc.T("Dialog.Images")}|*.png;*.jpg;*.jpeg;*.bmp;*.gif;*.webp|{Loc.T("Dialog.AllFiles")}|*.*",
             InitialDirectory = row.ClockPath is { } p && File.Exists(p) ? Path.GetDirectoryName(p) : _app.Paths.ClocksDir,
         };
         if (dialog.ShowDialog(this) == true) row.ClockPath = dialog.FileName;
@@ -337,7 +341,7 @@ public partial class MainWindow : Window
         if (images.Count == 0)
         {
             MessageBox.Show(this,
-                $"There are no images in the clocks folder yet.\n\nPut your clock images (named after the maps, e.g. \"Coal Tower.png\") into:\n{_app.Paths.ClocksDir}\n\nThe folder will open now.",
+                Loc.F("Maps.NoClockImages", _app.Paths.ClocksDir),
                 "AutoReShade", MessageBoxButton.OK, MessageBoxImage.Information);
             OpenFolder(_app.Paths.ClocksDir);
             return;
@@ -354,9 +358,9 @@ public partial class MainWindow : Window
                     row.ClockPath = file;
 
         var unmatched = images.Where(i => !assigned.Values.Contains(i, StringComparer.OrdinalIgnoreCase)).Select(Path.GetFileName).ToList();
-        var message = $"Assigned {assigned.Count} clock image(s).";
+        var message = Loc.F("Maps.ClocksAssigned", assigned.Count);
         if (unmatched.Count > 0)
-            message += $"\n\nThese files did not match any map name (rename them after the map, or choose them by hand):\n{string.Join("\n", unmatched.Take(15))}{(unmatched.Count > 15 ? "\n..." : string.Empty)}";
+            message += $"\n\n{Loc.T("Maps.UnmatchedClocks")}\n{string.Join("\n", unmatched.Take(15))}{(unmatched.Count > 15 ? "\n..." : string.Empty)}";
         MessageBox.Show(this, message, "AutoReShade", MessageBoxButton.OK, MessageBoxImage.Information);
         _app.RefreshCurrentMap();
     }
@@ -365,7 +369,7 @@ public partial class MainWindow : Window
     {
         if (_presetFiles.Count == 0)
         {
-            MessageBox.Show(this, "No ReShade presets were found. Set the ReShade folder on the ReShade tab first.", "AutoReShade", MessageBoxButton.OK, MessageBoxImage.Information);
+            MessageBox.Show(this, Loc.T("Maps.NoPresetsFound"), "AutoReShade", MessageBoxButton.OK, MessageBoxImage.Information);
             return;
         }
 
@@ -381,9 +385,9 @@ public partial class MainWindow : Window
 
         var used = realms.Values.Concat(maps.Values).ToHashSet(StringComparer.OrdinalIgnoreCase);
         var unused = _presetFiles.Where(p => !used.Contains(p)).Select(Path.GetFileName).ToList();
-        var message = $"Assigned {count} preset(s) to realms and maps based on their file names. Existing choices were kept.";
+        var message = Loc.F("Maps.PresetsAssigned", count);
         if (unused.Count > 0)
-            message += "\n\nThese presets did not match a realm or map name (you can still pick them by hand, e.g. as the default preset on the ReShade tab):\n"
+            message += "\n\n" + Loc.T("Maps.UnmatchedPresets") + "\n"
                        + string.Join("\n", unused.Take(15));
         MessageBox.Show(this, message, "AutoReShade", MessageBoxButton.OK, MessageBoxImage.Information);
     }
@@ -395,7 +399,7 @@ public partial class MainWindow : Window
         _app.ReloadMapList();
         BuildMapList();
         MessageBox.Show(this,
-            _app.CustomMapsError ?? $"Map list loaded: {_app.Catalog.Realms.Count} realms, {_app.Catalog.Maps.Count} maps.\n\nYou can add maps or languages in:\n{_app.Paths.CustomMapsFile}",
+            _app.CustomMapsError ?? Loc.F("Maps.ListLoaded", _app.Catalog.Realms.Count, _app.Catalog.Maps.Count, _app.Paths.CustomMapsFile),
             "AutoReShade", MessageBoxButton.OK, _app.CustomMapsError is null ? MessageBoxImage.Information : MessageBoxImage.Warning);
     }
 
@@ -405,7 +409,7 @@ public partial class MainWindow : Window
     {
         var dialog = new OpenFolderDialog
         {
-            Title = "Choose the folder that contains ReShade.ini",
+            Title = Loc.T("ReShade.ChooseFolder"),
             InitialDirectory = Directory.Exists(S.ReShadeDirectory) ? S.ReShadeDirectory : string.Empty,
         };
         if (dialog.ShowDialog(this) != true) return;
@@ -418,7 +422,7 @@ public partial class MainWindow : Window
         if (found.Count == 0)
         {
             MessageBox.Show(this,
-                "AutoReShade could not find ReShade in your Dead by Daylight folder.\n\nInstall ReShade for Dead by Daylight first, start the game once, then try again - or choose the folder with \"Browse...\".",
+                Loc.T("ReShade.NotFound"),
                 "AutoReShade", MessageBoxButton.OK, MessageBoxImage.Information);
             return;
         }
@@ -576,8 +580,8 @@ public partial class MainWindow : Window
     {
         var dialog = new OpenFileDialog
         {
-            Title = "Choose a screenshot of a Dead by Daylight loading screen",
-            Filter = "Images|*.png;*.jpg;*.jpeg;*.bmp|All files|*.*",
+            Title = Loc.T("Detection.ChooseScreenshot"),
+            Filter = $"{Loc.T("Dialog.Images")}|*.png;*.jpg;*.jpeg;*.bmp|{Loc.T("Dialog.AllFiles")}|*.*",
         };
         if (dialog.ShowDialog(this) != true) return;
 
@@ -589,7 +593,7 @@ public partial class MainWindow : Window
         }
         catch (Exception ex) when (ex is ArgumentException or IOException or OutOfMemoryException)
         {
-            MessageBox.Show(this, $"That file could not be opened as an image: {ex.Message}", "AutoReShade", MessageBoxButton.OK, MessageBoxImage.Warning);
+            MessageBox.Show(this, Loc.F("Detection.NotAnImage", ex.Message), "AutoReShade", MessageBoxButton.OK, MessageBoxImage.Warning);
             return;
         }
         await RunTestAsync(bitmap, Path.GetFileName(dialog.FileName));
@@ -608,13 +612,13 @@ public partial class MainWindow : Window
             var primary = Native.Win32.PrimaryMonitorBounds();
             area = new System.Drawing.Rectangle(primary.Left, primary.Top, primary.Width, primary.Height);
         }
-        await RunTestAsync(ScreenCapture.Capture(area), game.IsRunning ? "the game window" : "the main screen");
+        await RunTestAsync(ScreenCapture.Capture(area), game.IsRunning ? Loc.T("Detection.SourceGame") : Loc.T("Detection.SourceScreen"));
     }
 
     private async Task RunTestAsync(System.Drawing.Bitmap frame, string source)
     {
         TestResultPanel.Visibility = Visibility.Visible;
-        TestResultText.Text = "Reading...";
+        TestResultText.Text = Loc.T("Detection.Reading");
         TestLinesText.Text = string.Empty;
         TestPreviewImage.Source = null;
 
@@ -628,16 +632,16 @@ public partial class MainWindow : Window
 
         if (result is null)
         {
-            TestResultText.Text = _app.Detection.EngineError ?? "The text reader is not available.";
+            TestResultText.Text = _app.Detection.EngineError ?? Loc.T("Detection.NotAvailable");
             return;
         }
 
         TestResultText.Text = result.Match.Map is { } map
-            ? $"Found: {map.DisplayName} ({_app.Catalog.FindRealm(map.RealmId)?.DisplayName}) - confidence {Math.Min(1, result.Match.Score):P0} - read from {source} in {result.Elapsed.TotalMilliseconds:0} ms"
+            ? Loc.F("Detection.Found", map.DisplayName, _app.Catalog.FindRealm(map.RealmId)?.DisplayName, Math.Min(1, result.Match.Score), source, result.Elapsed.TotalMilliseconds)
             : result.SkippedOcr
-                ? $"No text found in the detection area of {source}."
-                : $"No map name recognised in {source}.";
-        TestLinesText.Text = result.Lines.Count > 0 ? "Text read: " + string.Join(" | ", result.Lines) : string.Empty;
+                ? Loc.F("Detection.NoText", source)
+                : Loc.F("Detection.NoMap", source);
+        TestLinesText.Text = result.Lines.Count > 0 ? Loc.F("Detection.TextRead", string.Join(" | ", result.Lines)) : string.Empty;
         if (preview is not null)
         {
             using (preview) TestPreviewImage.Source = ToImageSource(preview);
@@ -675,13 +679,13 @@ public partial class MainWindow : Window
         }
         catch (Exception ex) when (ex is System.Security.SecurityException or UnauthorizedAccessException or IOException)
         {
-            MessageBox.Show(this, $"Could not change the Windows startup setting: {ex.Message}", "AutoReShade", MessageBoxButton.OK, MessageBoxImage.Warning);
+            MessageBox.Show(this, Loc.F("General.StartupFailed", ex.Message), "AutoReShade", MessageBoxButton.OK, MessageBoxImage.Warning);
         }
         _app.SettingsChanged();
     }
 
     private void OnShowWindowModeHelp(object sender, RoutedEventArgs e) =>
-        MessageBox.Show(this, AppController.FullscreenHelp, "AutoReShade - display mode", MessageBoxButton.OK, MessageBoxImage.Information);
+        MessageBox.Show(this, AppController.FullscreenHelp, Loc.T("Mode.HelpTitle"), MessageBoxButton.OK, MessageBoxImage.Information);
 
     private void OnOpenDataFolder(object sender, RoutedEventArgs e) => OpenFolder(_app.Paths.DataDir);
 

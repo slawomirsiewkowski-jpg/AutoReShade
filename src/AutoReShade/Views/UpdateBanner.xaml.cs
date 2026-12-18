@@ -3,6 +3,7 @@ using System.Diagnostics;
 using System.Windows;
 using System.Windows.Controls;
 using AutoReShade.Core;
+using AutoReShade.Core.Localization;
 using AutoReShade.Core.Updates;
 using AutoReShade.Services;
 
@@ -29,8 +30,8 @@ public partial class UpdateBanner : UserControl
         if (release is null || _updates is null) return;
 
         TitleText.Text = _updates.IsInstalling
-            ? $"Downloading version {release.Version.ToString(3)}..."
-            : $"Version {release.Version.ToString(3)} is available";
+            ? Loc.F("Update.Downloading", release.Version.ToString(3))
+            : Loc.F("Update.Available", release.Version.ToString(3));
         UpdateButton.IsEnabled = !_updates.IsInstalling;
     }
 
@@ -43,7 +44,7 @@ public partial class UpdateBanner : UserControl
         }
         catch (UpdateException ex)
         {
-            MessageBox.Show(Window.GetWindow(this), ex.Message, "AutoReShade - update", MessageBoxButton.OK, MessageBoxImage.Warning);
+            MessageBox.Show(Window.GetWindow(this), ex.Message, Loc.T("Update.Title"), MessageBoxButton.OK, MessageBoxImage.Warning);
         }
     }
 

@@ -1,5 +1,6 @@
 using System.Reflection;
 using Forms = System.Windows.Forms;
+using AutoReShade.Core.Localization;
 
 namespace AutoReShade.Services;
 
@@ -13,12 +14,12 @@ public sealed class TrayIcon : IDisposable
     {
         using var stream = Assembly.GetExecutingAssembly().GetManifestResourceStream("AutoReShade.icon.ico");
         var menu = new Forms.ContextMenuStrip();
-        menu.Items.Add("Open AutoReShade", null, (_, _) => openSettings());
-        menu.Items.Add("Choose map manually...", null, (_, _) => pickMap());
-        _overlayItem = new Forms.ToolStripMenuItem("Show clock overlay", null, (_, _) => toggleOverlay()) { CheckOnClick = false };
+        menu.Items.Add(Loc.T("Tray.Open"), null, (_, _) => openSettings());
+        menu.Items.Add(Loc.T("Tray.PickMap"), null, (_, _) => pickMap());
+        _overlayItem = new Forms.ToolStripMenuItem(Loc.T("Tray.ShowClock"), null, (_, _) => toggleOverlay()) { CheckOnClick = false };
         menu.Items.Add(_overlayItem);
         menu.Items.Add(new Forms.ToolStripSeparator());
-        menu.Items.Add("Exit", null, (_, _) => exit());
+        menu.Items.Add(Loc.T("Tray.Exit"), null, (_, _) => exit());
 
         _icon = new Forms.NotifyIcon
         {

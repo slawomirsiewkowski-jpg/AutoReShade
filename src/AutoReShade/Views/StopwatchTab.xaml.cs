@@ -1,6 +1,7 @@
 using System.Windows;
 using System.Windows.Controls;
 using AutoReShade.Core.Duel;
+using AutoReShade.Core.Localization;
 using AutoReShade.Services;
 
 namespace AutoReShade.Views;
@@ -34,20 +35,17 @@ public partial class StopwatchTab : UserControl
         EnabledBox.IsChecked = _app.Settings.Stopwatch.Enabled;
         _loading = false;
 
-        HowToText.Text =
-            $"A big stopwatch for 1v1s, shown above the game while you use it. Press {KeyName(hotkeys.StopwatchStartStop)} to start and stop it. " +
-            $"Press {KeyName(hotkeys.StopwatchNextRound)} to save the time as a round and start the next one from zero; press it again to clear all rounds. " +
-            "You can change these keys on the Hotkeys tab.";
-        StartStopButton.Content = watch.IsRunning ? "Stop" : "Start";
-        MoveButton.Content = _app.Stopwatch.IsAdjusting ? "Done moving" : "Move / resize stopwatch";
+        HowToText.Text = Loc.F("Stopwatch.HowTo", KeyName(hotkeys.StopwatchStartStop), KeyName(hotkeys.StopwatchNextRound));
+        StartStopButton.Content = watch.IsRunning ? Loc.T("Stopwatch.Stop") : Loc.T("Stopwatch.Start");
+        MoveButton.Content = _app.Stopwatch.IsAdjusting ? Loc.T("Stopwatch.DoneMoving") : Loc.T("Stopwatch.Move");
 
-        var times = watch.Rounds.Select((time, i) => $"Round {i + 1}:  {DuelFormatter.FormatTime(time)}").ToList();
-        if (watch.Elapsed > TimeSpan.Zero) times.Add($"Now:  {DuelFormatter.FormatTime(watch.Elapsed)}{(watch.IsRunning ? " (running)" : "")}");
-        RoundsText.Text = times.Count > 0 ? string.Join("\n", times) : "No rounds yet.";
+        var times = watch.Rounds.Select((time, i) => Loc.F("Stopwatch.RoundLine", i + 1, DuelFormatter.FormatTime(time))).ToList();
+        if (watch.Elapsed > TimeSpan.Zero) times.Add(watch.IsRunning ? Loc.F("Stopwatch.NowRunning", DuelFormatter.FormatTime(watch.Elapsed)) : Loc.F("Stopwatch.NowLine", DuelFormatter.FormatTime(watch.Elapsed)));
+        RoundsText.Text = times.Count > 0 ? string.Join("\n", times) : Loc.T("Stopwatch.NoRounds");
         ComparisonText.Text = DuelFormatter.Comparison(watch.Rounds, watch.Elapsed) ?? string.Empty;
     }
 
-    private static string KeyName(string hotkey) => string.IsNullOrWhiteSpace(hotkey) ? "its hotkey (not set)" : hotkey;
+    private static string KeyName(string hotkey) => string.IsNullOrWhiteSpace(hotkey) ? Loc.T("Stopwatch.KeyNotSet") : hotkey;
 
     private void OnEnabledChanged(object sender, RoutedEventArgs e)
     {

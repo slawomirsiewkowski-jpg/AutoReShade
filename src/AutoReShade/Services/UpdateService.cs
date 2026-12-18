@@ -1,8 +1,8 @@
-using System.Diagnostics;
 using System.Net.Http;
 using System.Text.Json;
 using System.Windows.Threading;
 using AutoReShade.Core;
+using AutoReShade.Core.Localization;
 using AutoReShade.Core.Updates;
 
 namespace AutoReShade.Services;
@@ -55,9 +55,9 @@ public sealed class UpdateService : IDisposable
     /// <summary>Downloads and installs <see cref="Available"/>, then restarts AutoReShade. Throws <see cref="UpdateException"/> with a message for the user.</summary>
     public async Task InstallAsync()
     {
-        var release = Available ?? throw new UpdateException("There is no update to install.");
-        if (_isMatchActive()) throw new UpdateException("Finish the current match first. AutoReShade restarts for a few seconds while it updates.");
-        var exePath = Environment.ProcessPath ?? throw new UpdateException("Could not find AutoReShade.exe. Please download the new version from GitHub.");
+        var release = Available ?? throw new UpdateException(Loc.T("Update.NothingToInstall"));
+        if (_isMatchActive()) throw new UpdateException(Loc.T("Update.MatchInProgress"));
+        var exePath = Environment.ProcessPath ?? throw new UpdateException(Loc.T("Update.NoExe"));
 
         SetInstalling(true);
         try
@@ -67,7 +67,7 @@ public sealed class UpdateService : IDisposable
         catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException or IOException or UnauthorizedAccessException)
         {
             Log.Error("Update failed", ex);
-            throw new UpdateException($"The update could not be installed: {ex.Message}", ex);
+            throw new UpdateException(Loc.F("Update.Failed", ex.Message), ex);
         }
         finally
         {
@@ -75,7 +75,7 @@ public sealed class UpdateService : IDisposable
         }
 
         Log.Info($"Updated to {release.Version}; restarting");
-        Process.Start(new ProcessStartInfo(exePath, UpdatedArgument) { UseShellExecute = false });
+        AppRestarter.StartNewCopy(exePath, UpdatedArgument);
         _exitApp();
     }
 
@@ -87,7 +87,7 @@ public sealed class UpdateService : IDisposable
             if (release is null || release.Version == Available?.Version) return;
             Available = release;
             Log.Info($"AutoReShade {release.Version} is available");
-            _notify($"AutoReShade {release.Version} is available", "Open AutoReShade and click Update.");
+            _notify(Loc.F("Update.BalloonTitle", release.Version), Loc.T("Update.BalloonText"));
             Changed?.Invoke();
         }
         catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException or JsonException)

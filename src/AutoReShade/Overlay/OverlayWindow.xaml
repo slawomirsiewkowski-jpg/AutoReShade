@@ -1,6 +1,7 @@
 <Window x:Class="AutoReShade.Overlay.OverlayWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:loc="clr-namespace:AutoReShade.Localization"
         Title="AutoReShade overlay"
         WindowStyle="None"
         AllowsTransparency="True"
@@ -28,7 +29,7 @@
                 Background="#B0141012"
                 BorderBrush="#FFB21C24"
                 BorderThickness="2">
-            <TextBlock Text="Clock overlay"
+            <TextBlock Text="{loc:T Tabs.ClockOverlay}"
                        Foreground="#FFECE6E1"
                        FontSize="18"
                        HorizontalAlignment="Center"

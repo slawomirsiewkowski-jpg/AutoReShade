@@ -1,3 +1,5 @@
+using AutoReShade.Core.Localization;
+
 namespace AutoReShade.Core.ReShade;
 
 public sealed record PresetShortcut(string PresetPath, ShortcutKey Key);
@@ -63,11 +65,11 @@ public static class ReShadeConfigurator
     {
         var path = IniPath(reshadeDir);
         if (!File.Exists(path))
-            return new ApplyResult(false, false, $"ReShade.ini was not found in {reshadeDir}. Start the game once with ReShade installed, then try again.");
+            return new ApplyResult(false, false, Loc.F("ReShade.IniNotFound", reshadeDir));
 
         foreach (var shortcut in wanted)
             if (shortcut.PresetPath.Contains(','))
-                return new ApplyResult(false, false, $"ReShade cannot use preset paths that contain a comma: {shortcut.PresetPath}. Please rename the file or folder.");
+                return new ApplyResult(false, false, Loc.F("ReShade.CommaInPath", shortcut.PresetPath));
 
         try
         {
@@ -84,7 +86,7 @@ public static class ReShadeConfigurator
             var paths = string.Join(",", final.Select(s => FormatPresetPath(reshadeDir, s.PresetPath)));
 
             if (document.Get(Section, KeysKey) == keys && document.Get(Section, PathsKey) == paths)
-                return new ApplyResult(true, false, "ReShade preset shortcuts are already up to date.");
+                return new ApplyResult(true, false, Loc.T("ReShade.UpToDate"));
 
             var backup = path + BackupSuffix;
             if (!File.Exists(backup)) File.Copy(path, backup);
@@ -92,11 +94,11 @@ public static class ReShadeConfigurator
             document.Set(Section, KeysKey, keys);
             document.Set(Section, PathsKey, paths);
             document.Save(path);
-            return new ApplyResult(true, true, $"Saved {wanted.Count} preset shortcut(s) to ReShade.ini.");
+            return new ApplyResult(true, true, Loc.F("ReShade.Saved", wanted.Count));
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
-            return new ApplyResult(false, false, $"Could not write ReShade.ini: {ex.Message}");
+            return new ApplyResult(false, false, Loc.F("ReShade.WriteFailed", ex.Message));
         }
     }
 

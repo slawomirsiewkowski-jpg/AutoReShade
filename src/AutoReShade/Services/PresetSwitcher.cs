@@ -1,5 +1,6 @@
 using System.Runtime.InteropServices;
 using AutoReShade.Core;
+using AutoReShade.Core.Localization;
 using AutoReShade.Core.ReShade;
 using AutoReShade.Core.Settings;
 using AutoReShade.Native;
@@ -67,7 +68,7 @@ public sealed class PresetSwitcher
         var key = settings.ShortcutFor(preset);
         if (key is null)
         {
-            LastProblem = $"No shortcut key is assigned to {Path.GetFileName(preset)} yet.";
+            LastProblem = Loc.F("ReShade.NoShortcutFor", Path.GetFileName(preset));
             _pending = null;
             StateChanged?.Invoke();
             return;

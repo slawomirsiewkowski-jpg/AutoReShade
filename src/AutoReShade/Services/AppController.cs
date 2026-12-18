@@ -1,8 +1,10 @@
+using System.Globalization;
 using System.Windows;
 using System.Windows.Interop;
 using System.Windows.Threading;
 using AutoReShade.Core;
 using AutoReShade.Core.Game;
+using AutoReShade.Core.Localization;
 using AutoReShade.Core.Maps;
 using AutoReShade.Core.ReShade;
 using AutoReShade.Core.Settings;
@@ -33,6 +35,9 @@ public sealed class AppController : IDisposable
         Paths = paths;
         Store = new SettingsStore(paths.SettingsFile);
         Settings = Store.Load();
+        Translations = Translations.Load(paths.LanguagesDir, out var languageError);
+        if (languageError is not null) Log.Warn($"Language file could not be read: {languageError}");
+        Loc.Use(Translations, Translations.Resolve(Settings.Language, CultureInfo.CurrentUICulture));
         Catalog = MapCatalog.LoadWithCustom(paths.CustomMapsFile, out var customError);
         CustomMapsError = customError;
         if (customError is not null) Log.Warn(customError);
@@ -66,6 +71,7 @@ public sealed class AppController : IDisposable
     public AppPaths Paths { get; }
     public SettingsStore Store { get; }
     public AppSettings Settings { get; }
+    public Translations Translations { get; }
     public MapCatalog Catalog { get; private set; }
     public string? CustomMapsError { get; private set; }
     public GameMonitor Game { get; }
@@ -106,7 +112,7 @@ public sealed class AppController : IDisposable
         DisplayModeSetting = GameWindowSettings.Read();
 
         if (showWindow) ShowSettings();
-        else Tray.ShowBalloon("AutoReShade is running", "It will switch presets and show map clocks automatically. Double-click the tray icon to open settings.");
+        else Tray.ShowBalloon(Loc.T("Tray.RunningTitle"), Loc.T("Tray.RunningText"));
 
         if (Settings.CheckWindowMode && DisplayModeSetting.Mode == WindowModeSetting.Fullscreen)
             ShowFullscreenWarning();
@@ -126,9 +132,9 @@ public sealed class AppController : IDisposable
         var clock = Settings.ResolveClock(map);
         Obs.Update(map, clock);
         if (!Overlay.SetClock(clock) && clock is not null)
-            Tray.ShowBalloon("Clock image missing", $"The clock image for {map.DisplayName} could not be opened: {clock}");
+            Tray.ShowBalloon(Loc.T("Tray.ClockMissingTitle"), Loc.F("Tray.ClockMissingText", map.DisplayName, clock));
         if (Settings.Overlay.ShowMapNameNotification)
-            Overlay.ShowToast(source == MapSource.Manual ? $"{map.DisplayName} (chosen manually)" : map.DisplayName);
+            Overlay.ShowToast(source == MapSource.Manual ? Loc.F("Overlay.ChosenManually", map.DisplayName) : map.DisplayName);
 
         if (Settings.PresetSwitchingEnabled)
             Presets.Request(Settings.ResolvePreset(map));
@@ -147,7 +153,7 @@ public sealed class AppController : IDisposable
         Obs.Update(null, null);
         if (Settings.PresetSwitchingEnabled)
             Presets.Request(Settings.ResolveAfterMatchPreset());
-        Tray.SetTooltip("AutoReShade - match over");
+        Tray.SetTooltip(Loc.T("Tray.MatchOverTooltip"));
         RaiseStateChanged();
     }
 
@@ -195,7 +201,7 @@ public sealed class AppController : IDisposable
         UserWantsClock = !UserWantsClock;
         Tray.SetOverlayChecked(UserWantsClock);
         if (UserWantsClock && !Overlay.HasClock && CurrentMap is null)
-            Overlay.ShowToast("No map detected yet");
+            Overlay.ShowToast(Loc.T("Overlay.NoMapYet"));
         RefreshOverlay();
         RaiseStateChanged();
     }
@@ -207,7 +213,7 @@ public sealed class AppController : IDisposable
             Overlay.EndAdjust();
             return;
         }
-        var hint = $"Drag to move - scroll to resize - press Enter{HotkeySuffix(Settings.Hotkeys.MoveOverlay)} when done";
+        var hint = Loc.F("Overlay.AdjustHint", HotkeySuffix(Settings.Hotkeys.MoveOverlay));
         Overlay.BeginAdjust(hint);
         RefreshOverlay();
         Overlay.Activate();
@@ -223,7 +229,7 @@ public sealed class AppController : IDisposable
         RefreshOverlay();
     }
 
-    private static string HotkeySuffix(string? hotkey) => string.IsNullOrWhiteSpace(hotkey) ? string.Empty : $" or {hotkey}";
+    private static string HotkeySuffix(string? hotkey) => string.IsNullOrWhiteSpace(hotkey) ? string.Empty : Loc.F("Overlay.OrHotkey", hotkey);
 
     private void OnOverlayAdjusted(double x, double y, double size)
     {
@@ -282,20 +288,14 @@ public sealed class AppController : IDisposable
         RaiseStateChanged();
     }
 
-    public const string FullscreenHelp =
-        "Dead by Daylight is set to Fullscreen. The clock overlay can only appear on top of the game in Windowed Fullscreen (borderless) mode.\n\n" +
-        "How to change it:\n" +
-        "1. In Dead by Daylight, open Settings and go to the Graphics tab.\n" +
-        "2. Change the window / display mode setting from \"Fullscreen\" to \"Windowed Fullscreen\".\n" +
-        "3. Apply the change (restart the game if it asks you to).\n\n" +
-        "Automatic ReShade preset switching works in every mode; only the clock overlay needs Windowed Fullscreen.";
+    public static string FullscreenHelp => Loc.T("Mode.Help");
 
     private void ShowFullscreenWarning()
     {
         Log.Warn("Game is in fullscreen mode; showing help");
         var owner = _mainWindow is { IsVisible: true } ? _mainWindow : null;
-        if (owner is not null) MessageBox.Show(owner, FullscreenHelp, "AutoReShade - change the game's display mode", MessageBoxButton.OK, MessageBoxImage.Warning);
-        else MessageBox.Show(FullscreenHelp, "AutoReShade - change the game's display mode", MessageBoxButton.OK, MessageBoxImage.Warning);
+        if (owner is not null) MessageBox.Show(owner, FullscreenHelp, Loc.T("Mode.ChangeTitle"), MessageBoxButton.OK, MessageBoxImage.Warning);
+        else MessageBox.Show(FullscreenHelp, Loc.T("Mode.ChangeTitle"), MessageBoxButton.OK, MessageBoxImage.Warning);
     }
 
     // ---------------------------------------------------------------- settings & ReShade
@@ -334,12 +334,12 @@ public sealed class AppController : IDisposable
         var shortcuts = Settings.BuildShortcuts();
         if (shortcuts is null)
         {
-            LastReShadeResult = new ApplyResult(false, false, $"You have assigned more different presets than AutoReShade can give keys to ({ShortcutKeyPool.Slots.Count}).");
+            LastReShadeResult = new ApplyResult(false, false, Loc.F("ReShade.TooManyPresets", ShortcutKeyPool.Slots.Count));
             return;
         }
         if (shortcuts.Count == 0)
         {
-            LastReShadeResult = new ApplyResult(true, false, "No presets are assigned yet.");
+            LastReShadeResult = new ApplyResult(true, false, Loc.T("ReShade.NoneAssigned"));
             return;
         }
 
@@ -351,7 +351,7 @@ public sealed class AppController : IDisposable
             if (Game.Current.IsRunning)
             {
                 GameRestartNeeded = true;
-                Tray.ShowBalloon("Restart Dead by Daylight", "Preset shortcuts were saved to ReShade.ini. ReShade reads them when the game starts.");
+                Tray.ShowBalloon(Loc.T("Tray.RestartGameTitle"), Loc.T("Tray.RestartGameText"));
             }
         }
         else if (!result.Success)
@@ -375,11 +375,11 @@ public sealed class AppController : IDisposable
     {
         Hotkeys.Set(new (string, string?, Action)[]
         {
-            ("Show / hide clock overlay", Settings.Hotkeys.ToggleOverlay, ToggleOverlay),
-            ("Move / resize overlay", Settings.Hotkeys.MoveOverlay, ToggleAdjustOverlay),
-            ("Choose map manually", Settings.Hotkeys.PickMap, PickMap),
-            ("Stopwatch start / stop", Settings.Hotkeys.StopwatchStartStop, Stopwatch.StartStop),
-            ("Stopwatch next round", Settings.Hotkeys.StopwatchNextRound, Stopwatch.NextRound),
+            (Loc.T("Hotkeys.ToggleOverlay"), Settings.Hotkeys.ToggleOverlay, ToggleOverlay),
+            (Loc.T("Hotkeys.MoveOverlay"), Settings.Hotkeys.MoveOverlay, ToggleAdjustOverlay),
+            (Loc.T("Hotkeys.PickMap"), Settings.Hotkeys.PickMap, PickMap),
+            (Loc.T("Hotkeys.StopwatchStartStop"), Settings.Hotkeys.StopwatchStartStop, Stopwatch.StartStop),
+            (Loc.T("Hotkeys.StopwatchNextRound"), Settings.Hotkeys.StopwatchNextRound, Stopwatch.NextRound),
         });
         foreach (var (name, error) in Hotkeys.Errors) Log.Warn($"Hotkey \"{name}\": {error}");
     }
@@ -391,11 +391,7 @@ public sealed class AppController : IDisposable
         try
         {
             File.WriteAllText(readme,
-                "Put your map clock images (PNG or JPG) in this folder.\r\n\r\n" +
-                "Name each file after its map, for example:\r\n" +
-                "  Coal Tower.png\r\n  Badham Preschool III.png\r\n  Raccoon City Police Station East Wing.png\r\n\r\n" +
-                "Then click \"Assign clocks from folder\" on the Maps tab of AutoReShade.\r\n" +
-                "You can also choose an image for each map by hand on the same tab.\r\n");
+                Loc.T("Clocks.Readme"));
         }
         catch (IOException)
         {
@@ -415,7 +411,7 @@ public sealed class AppController : IDisposable
                 e.Cancel = true;
                 _mainWindow.Hide();
                 FlushSettings();
-                Tray.ShowBalloon("AutoReShade is still running", "It keeps working in the background. Right-click the tray icon to exit.");
+                Tray.ShowBalloon(Loc.T("Tray.StillRunningTitle"), Loc.T("Tray.StillRunningText"));
             };
         }
         _mainWindow.Show();

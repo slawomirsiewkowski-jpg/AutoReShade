@@ -1,4 +1,5 @@
 using System.Security.Cryptography;
+using AutoReShade.Core.Localization;
 
 namespace AutoReShade.Core.Updates;
 
@@ -53,7 +54,7 @@ public sealed class UpdateInstaller(HttpClient http)
         file.Position = 0;
         var actual = Convert.ToHexStringLower(SHA256.HashData(file));
         if (!isProgram || actual != expectedSha256)
-            throw new UpdateException("The downloaded file is damaged. Nothing was changed; please try again later.");
+            throw new UpdateException(Loc.T("Update.Damaged"));
     }
 
     private static void Swap(string exePath, string downloadPath)
@@ -68,7 +69,7 @@ public sealed class UpdateInstaller(HttpClient http)
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
             File.Move(oldPath, exePath);
-            throw new UpdateException($"Could not replace AutoReShade.exe: {ex.Message}", ex);
+            throw new UpdateException(Loc.F("Update.ReplaceFailed", ex.Message), ex);
         }
     }
 }

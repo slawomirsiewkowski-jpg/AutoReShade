@@ -1,6 +1,7 @@
 using System.Reflection;
 using System.Text.Json;
 using System.Text.Json.Serialization;
+using AutoReShade.Core.Localization;
 
 namespace AutoReShade.Core.Maps;
 
@@ -114,7 +115,7 @@ public sealed class MapCatalog
             }
             catch (Exception ex) when (ex is JsonException or IOException or InvalidDataException)
             {
-                customError = $"custom-maps.json could not be read: {ex.Message}";
+                customError = Loc.F("Maps.CustomFileError", ex.Message);
                 customJson = null;
             }
         }

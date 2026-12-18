@@ -31,6 +31,7 @@ You never have to alt-tab or press anything during a match.
 - **Manual fallback.** If a loading screen was missed, press the hotkey (or use the tray menu) and pick the map from a searchable list.
 - **Display mode check.** Warns you if the game runs in exclusive Fullscreen, where no overlay can be drawn, and tells you how to fix it.
 - **One-click updates.** AutoReShade checks GitHub for a new version when it starts and every few hours (it sends nothing about you). When one is out, click **Update** at the top of the window: it downloads the new version, checks it against GitHub's SHA-256 checksum and restarts. It never updates during a match.
+- **English or Polish.** Choose the app language on the **General** tab (or let it follow Windows). More languages can be added with one file, see [App languages](#app-languages).
 - **Everything is configurable.** Nothing is tied to one PC. The map list is a separate file, so new maps can be added without changing code.
 
 ## Requirements
@@ -144,6 +145,10 @@ The end of a match is recognised by the text of the results screen's **Continue*
 ```
 
 Latin-script languages are read with the built-in English OCR model. For Russian, Japanese, Korean, Chinese or Thai, download the matching file (for example `rus.traineddata`) from [tessdata_fast](https://github.com/tesseract-ocr/tessdata_fast), put it in the `tessdata` folder (**Map detection** tab → **Advanced**) and restart AutoReShade.
+
+## App languages
+
+AutoReShade's own window comes in English and Polish ([`en.json`](src/AutoReShade.Core/Data/lang/en.json), [`pl.json`](src/AutoReShade.Core/Data/lang/pl.json)). To add a language, copy `en.json`, translate the texts (keep `{0}`, `{1}`... as they are), name it after the language code, for example `de.json`, and put it in the `languages` folder inside the AutoReShade data folder (**General** tab → **Open data folder**). It then appears in the language list on the **General** tab. Texts you leave out are shown in English. Pull requests with new languages are welcome.
 
 ## Troubleshooting
 

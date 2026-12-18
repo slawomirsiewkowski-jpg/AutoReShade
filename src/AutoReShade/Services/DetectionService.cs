@@ -3,6 +3,7 @@ using System.Drawing.Imaging;
 using System.Runtime.InteropServices;
 using AutoReShade.Core;
 using AutoReShade.Core.Detection;
+using AutoReShade.Core.Localization;
 using AutoReShade.Core.Maps;
 using AutoReShade.Core.Settings;
 
@@ -194,8 +195,8 @@ public sealed class DetectionService : IDisposable
         catch (Exception ex)
         {
             EngineError = ex is DllNotFoundException || ex.InnerException is DllNotFoundException
-                ? "The text recognition engine could not start. Install the Microsoft Visual C++ Redistributable (x64) from https://aka.ms/vs/17/release/vc_redist.x64.exe and restart AutoReShade."
-                : $"The text recognition engine could not start: {ex.Message}";
+                ? Loc.T("Detection.EngineVcRedist")
+                : Loc.F("Detection.EngineFailed", ex.Message);
             Log.Error("OCR engine failed to start", ex);
             return false;
         }

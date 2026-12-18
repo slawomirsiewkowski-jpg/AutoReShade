@@ -3,6 +3,7 @@ using System.ComponentModel;
 using System.Runtime.CompilerServices;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
+using AutoReShade.Core.Localization;
 using AutoReShade.Core.Maps;
 using AutoReShade.Core.Settings;
 
@@ -80,7 +81,7 @@ public sealed class RealmViewModel : ObservableObject
 
     public void SetPresetFiles(IReadOnlyList<string> presets)
     {
-        PresetOptions = BuildOptions(new PresetOption("(default preset)", null), presets, _settings.RealmPresets.GetValueOrDefault(Realm.Id));
+        PresetOptions = BuildOptions(new PresetOption(Loc.T("Presets.Default"), null), presets, _settings.RealmPresets.GetValueOrDefault(Realm.Id));
         Raise(nameof(SelectedPreset));
         foreach (var map in Maps) map.SetPresetFiles(presets);
     }
@@ -90,7 +91,7 @@ public sealed class RealmViewModel : ObservableObject
         var options = new List<PresetOption> { inherit };
         options.AddRange(presets.Select(p => new PresetOption(PresetOption.LabelFor(p), p)));
         if (!string.IsNullOrWhiteSpace(current) && !presets.Contains(current, StringComparer.OrdinalIgnoreCase))
-            options.Add(new PresetOption(PresetOption.LabelFor(current) + (File.Exists(current) ? string.Empty : " (missing)"), current));
+            options.Add(new PresetOption(PresetOption.LabelFor(current) + (File.Exists(current) ? string.Empty : Loc.T("Presets.Missing")), current));
         return options;
     }
 
@@ -166,8 +167,8 @@ public sealed class MapRowViewModel : ObservableObject
     public bool HasClock => !string.IsNullOrWhiteSpace(ClockPath);
 
     public string ClockLabel => ClockPath is { } p
-        ? (File.Exists(p) ? Path.GetFileName(p) : Path.GetFileName(p) + " (missing)")
-        : "No clock image";
+        ? (File.Exists(p) ? Path.GetFileName(p) : Path.GetFileName(p) + Loc.T("Presets.Missing"))
+        : Loc.T("Maps.NoClock");
 
     public ImageSource? Thumbnail
     {
@@ -189,7 +190,7 @@ public sealed class MapRowViewModel : ObservableObject
 
     public void SetPresetFiles(IReadOnlyList<string> presets)
     {
-        var inheritLabel = "(realm / default)";
+        var inheritLabel = Loc.T("Presets.Inherit");
         PresetOptions = RealmViewModel.BuildOptions(new PresetOption(inheritLabel, null), presets, _settings.MapPresets.GetValueOrDefault(Map.Id));
         Raise(nameof(SelectedPreset));
     }

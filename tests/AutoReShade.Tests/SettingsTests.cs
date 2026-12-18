@@ -57,6 +57,7 @@ public class SettingsTests
             Assert.Equal("Shift+F10", s.Hotkeys.StopwatchNextRound);
             Assert.Equal("F7", s.Hotkeys.ToggleOverlay);
             Assert.False(s.Streaming.WriteObsFiles);
+            Assert.Equal("auto", s.Language);
         }
         finally
         {

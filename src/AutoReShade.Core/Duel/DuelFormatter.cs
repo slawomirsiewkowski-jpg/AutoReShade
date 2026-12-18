@@ -1,3 +1,5 @@
+using AutoReShade.Core.Localization;
+
 namespace AutoReShade.Core.Duel;
 
 /// <summary>Text shown by the 1v1 stopwatch.</summary>
@@ -19,7 +21,7 @@ public static class DuelFormatter
     public static string RoundsLine(IReadOnlyList<TimeSpan> rounds)
     {
         var first = Math.Max(0, rounds.Count - RoundsShown);
-        return string.Join(RoundSeparator, rounds.Skip(first).Select((time, i) => $"R{first + i + 1} {FormatTime(time)}"));
+        return string.Join(RoundSeparator, rounds.Skip(first).Select((time, i) => Loc.F("Stopwatch.RoundShort", first + i + 1, FormatTime(time))));
     }
 
     /// <summary>How the latest time compares with the one before it; null when there are fewer than two.</summary>
@@ -30,8 +32,10 @@ public static class DuelFormatter
 
         var latestNumber = times.Count;
         var difference = times[^1] - times[^2];
-        if (difference == TimeSpan.Zero) return $"Rounds {latestNumber - 1} and {latestNumber} are equal";
-        var direction = difference > TimeSpan.Zero ? "longer" : "shorter";
-        return $"Round {latestNumber} is {FormatTime(difference.Duration())} {direction}";
+        if (difference == TimeSpan.Zero) return Loc.F("Stopwatch.Equal", latestNumber - 1, latestNumber);
+        var amount = FormatTime(difference.Duration());
+        return difference > TimeSpan.Zero
+            ? Loc.F("Stopwatch.Longer", latestNumber, amount)
+            : Loc.F("Stopwatch.Shorter", latestNumber, amount);
     }
 }

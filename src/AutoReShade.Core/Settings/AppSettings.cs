@@ -1,4 +1,5 @@
 using AutoReShade.Core.Detection;
+using AutoReShade.Core.Localization;
 using AutoReShade.Core.Maps;
 using AutoReShade.Core.ReShade;
 
@@ -100,6 +101,9 @@ public sealed class AppSettings
 
     public bool StartMinimized { get; set; }
     public bool CheckWindowMode { get; set; } = true;
+
+    /// <summary>App language code, or "auto" for Windows' language.</summary>
+    public string Language { get; set; } = Translations.Automatic;
 
     public string? ResolvePreset(MapInfo map)
     {

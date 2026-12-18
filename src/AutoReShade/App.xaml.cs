@@ -1,6 +1,7 @@
 using System.Windows;
 using System.Windows.Threading;
 using AutoReShade.Core;
+using AutoReShade.Core.Localization;
 using AutoReShade.Core.Updates;
 using AutoReShade.Services;
 
@@ -22,7 +23,8 @@ public partial class App : Application
 
         var isUpdateRestart = e.Args.Any(a => a.Equals(UpdateService.UpdatedArgument, StringComparison.OrdinalIgnoreCase));
         _instanceMutex = new Mutex(initiallyOwned: true, InstanceMutexName, out var isFirst);
-        if (!isFirst && isUpdateRestart) isFirst = WaitForPreviousCopyToClose(_instanceMutex);
+        var isRestart = isUpdateRestart || e.Args.Any(a => a.Equals(AppRestarter.RestartArgument, StringComparison.OrdinalIgnoreCase));
+        if (!isFirst && isRestart) isFirst = WaitForPreviousCopyToClose(_instanceMutex);
         if (!isFirst)
         {
             // Already running: ask the running copy to show its window, then quit.
@@ -52,10 +54,10 @@ public partial class App : Application
 
         var minimized = e.Args.Any(a => a.Equals("--minimized", StringComparison.OrdinalIgnoreCase)) || _controller.Settings.StartMinimized;
         _controller.Start(showWindow: !minimized);
-        if (isUpdateRestart) _controller.Tray.ShowBalloon("AutoReShade updated", $"You now have version {UpdateService.CurrentVersion.ToString(3)}.");
+        if (isUpdateRestart) _controller.Tray.ShowBalloon(Loc.T("Update.DoneTitle"), Loc.F("Update.DoneText", UpdateService.CurrentVersion.ToString(3)));
     }
 
-    /// <summary>After an update the old copy is still closing; wait for it rather than quitting as a second instance.</summary>
+    /// <summary>After an update or a language change the old copy is still closing; wait for it rather than quitting as a second instance.</summary>
     private static bool WaitForPreviousCopyToClose(Mutex mutex)
     {
         try
@@ -85,7 +87,7 @@ public partial class App : Application
     {
         Log.Error("Unexpected error", e.Exception);
         MessageBox.Show(
-            $"Something went wrong:\n\n{e.Exception.Message}\n\nAutoReShade will keep running. Details were written to the log file:\n{Log.FilePath}",
+            Loc.F("App.Error", e.Exception.Message, Log.FilePath),
             "AutoReShade", MessageBoxButton.OK, MessageBoxImage.Error);
         e.Handled = true;
     }

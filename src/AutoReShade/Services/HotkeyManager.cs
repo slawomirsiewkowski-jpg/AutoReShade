@@ -1,5 +1,6 @@
 using System.Windows.Input;
 using System.Windows.Interop;
+using AutoReShade.Core.Localization;
 using AutoReShade.Native;
 
 namespace AutoReShade.Services;
@@ -98,7 +99,7 @@ public sealed class HotkeyManager : IDisposable
             if (string.IsNullOrWhiteSpace(text)) continue;
             if (!HotkeyGesture.TryParse(text, out var gesture))
             {
-                _errors[name] = $"\"{text}\" is not a valid key combination.";
+                _errors[name] = Loc.F("Hotkeys.Invalid", text);
                 continue;
             }
 
@@ -113,7 +114,7 @@ public sealed class HotkeyManager : IDisposable
             if (Win32.RegisterHotKey(_source.Handle, id, modifiers, vk))
                 _actions[id] = action;
             else
-                _errors[name] = $"{gesture} is already used by another program. Please choose a different key.";
+                _errors[name] = Loc.F("Hotkeys.InUse", gesture);
         }
     }
 
