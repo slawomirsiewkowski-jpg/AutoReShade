@@ -6,6 +6,7 @@ using AutoReShade.Core.Game;
 using AutoReShade.Core.Maps;
 using AutoReShade.Core.ReShade;
 using AutoReShade.Core.Settings;
+using AutoReShade.Core.Streaming;
 using AutoReShade.Native;
 using AutoReShade.Overlay;
 using AutoReShade.Views;
@@ -43,6 +44,7 @@ public sealed class AppController : IDisposable
         Detection = new DetectionService(paths, () => Settings, Game, Catalog, () => Overlay.ScreenArea);
         Hotkeys = new HotkeyManager();
         Tray = new TrayIcon(ShowSettings, PickMap, ToggleOverlay, Exit);
+        Obs = new ObsOutputService(new ObsOutputWriter(paths.ObsDir), () => Settings);
         Stopwatch = new StopwatchService(() => Settings, Game, CurrentMonitor, SettingsChanged);
         Updates = new UpdateService(() => CurrentMap is not null && MatchEndedAt is null, Tray.ShowBalloon, Exit);
 
@@ -74,6 +76,7 @@ public sealed class AppController : IDisposable
     public TrayIcon Tray { get; }
     public UpdateService Updates { get; }
     public StopwatchService Stopwatch { get; }
+    public ObsOutputService Obs { get; }
 
     public MapInfo? CurrentMap { get; private set; }
     public MapSource CurrentMapSource { get; private set; }
@@ -121,6 +124,7 @@ public sealed class AppController : IDisposable
         if (source == MapSource.Manual) Detection.SetCurrentMap(map);
 
         var clock = Settings.ResolveClock(map);
+        Obs.Update(map, clock);
         if (!Overlay.SetClock(clock) && clock is not null)
             Tray.ShowBalloon("Clock image missing", $"The clock image for {map.DisplayName} could not be opened: {clock}");
         if (Settings.Overlay.ShowMapNameNotification)
@@ -140,6 +144,7 @@ public sealed class AppController : IDisposable
         CurrentMapTime = null;
         MatchEndedAt = DateTime.Now;
         Overlay.SetClock(null);
+        Obs.Update(null, null);
         if (Settings.PresetSwitchingEnabled)
             Presets.Request(Settings.ResolveAfterMatchPreset());
         Tray.SetTooltip("AutoReShade - match over");
@@ -151,6 +156,7 @@ public sealed class AppController : IDisposable
     {
         if (CurrentMap is null) return;
         Overlay.SetClock(Settings.ResolveClock(CurrentMap));
+        Obs.Update(CurrentMap, Settings.ResolveClock(CurrentMap));
         if (Settings.PresetSwitchingEnabled) Presets.Request(Settings.ResolvePreset(CurrentMap));
         RaiseStateChanged();
     }

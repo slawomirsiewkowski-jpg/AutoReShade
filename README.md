@@ -25,6 +25,7 @@ You never have to alt-tab or press anything during a match.
 - **Map clock overlay.** Your own clock images, shown above the game. You can change their size, opacity and position. Mouse clicks pass through the overlay, and it can stay hidden whenever the game is not the active window.
 - **Clears up after the match.** As soon as the results screen or the lobby appears, the clock disappears until the next map loads, and ReShade switches back to your default preset (you can turn that off).
 - **1v1 stopwatch.** A big stopwatch above the game for 1v1s (the game has no timer for them). Start/stop it with a hotkey, save each round with another, and it shows how much longer or shorter the latest round was. Mouse clicks pass through it.
+- **Clock for your stream.** Optionally saves the current map's clock and name as files that OBS shows to your viewers and updates by itself (see [Streaming with OBS](#streaming-with-obs)).
 - **Hotkeys.** Show/hide the clock, move/resize the overlay, choose a map by hand, control the stopwatch.
 - **Map variants.** Knows the newer layouts such as Coal Tower II, Shelter Woods II and Mount Ormond Resort II/III, so the right clock is shown.
 - **Manual fallback.** If a loading screen was missed, press the hotkey (or use the tray menu) and pick the map from a searchable list.
@@ -84,6 +85,14 @@ In Dead by Daylight open **Settings → Graphics** and set the window/display mo
 | 1v1 stopwatch: save the round and start the next one (press twice to clear all rounds) | `Shift+F10` |
 
 You can change them on the **Hotkeys** tab.
+
+## Streaming with OBS
+
+1. In AutoReShade, open the **Streaming** tab and tick **Save the current map's clock and name for OBS**. Click **Open OBS folder** to see the two files: `clock.png` and `map.txt`.
+2. In OBS, under **Sources** click **+**, choose **Image** and pick `clock.png` from that folder. Leave "Unload image when not showing" off.
+3. Optional: for the map name, add a **Text (GDI+)** source, tick **Read from file** and pick `map.txt`.
+
+OBS reloads both files when they change: the clock appears when a map is detected and becomes empty after the match.
 
 ## How it works
 

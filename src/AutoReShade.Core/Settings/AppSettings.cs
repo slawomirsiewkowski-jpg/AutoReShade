@@ -31,6 +31,12 @@ public sealed class HotkeySettings
     public string StopwatchNextRound { get; set; } = "Shift+F10";
 }
 
+public sealed class StreamingSettings
+{
+    /// <summary>Write the current map's clock and name to the OBS folder for streaming software.</summary>
+    public bool WriteObsFiles { get; set; }
+}
+
 public sealed class StopwatchSettings
 {
     public bool Enabled { get; set; } = true;
@@ -89,6 +95,7 @@ public sealed class AppSettings
     public OverlaySettings Overlay { get; set; } = new();
     public HotkeySettings Hotkeys { get; set; } = new();
     public StopwatchSettings Stopwatch { get; set; } = new();
+    public StreamingSettings Streaming { get; set; } = new();
     public DetectionSettings Detection { get; set; } = new();
 
     public bool StartMinimized { get; set; }

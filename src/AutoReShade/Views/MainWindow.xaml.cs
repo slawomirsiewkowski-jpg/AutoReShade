@@ -35,6 +35,7 @@ public partial class MainWindow : Window
         _app.StateChanged += UpdateStatus;
         UpdateBannerPanel.Attach(_app.Updates);
         StopwatchTabPanel.Attach(_app);
+        StreamingTabPanel.Attach(_app);
         IsVisibleChanged += (_, _) =>
         {
             if (!IsVisible) return;

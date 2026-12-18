@@ -321,6 +321,11 @@
                 </ScrollViewer>
             </TabItem>
 
+            <!-- ============================== STREAMING -->
+            <TabItem Header="Streaming">
+                <local:StreamingTab x:Name="StreamingTabPanel" />
+            </TabItem>
+
             <!-- ============================== GENERAL -->
             <TabItem Header="General">
                 <ScrollViewer VerticalScrollBarVisibility="Auto">

@@ -43,7 +43,7 @@ public class SettingsTests
     }
 
     [Fact]
-    public void OlderSettingsFilesGetTheStopwatchWithItsHotkeys()
+    public void OlderSettingsFilesGetTheStopwatchAndNoObsOutput()
     {
         var file = Path.Combine(Path.GetTempPath(), $"settings-{Guid.NewGuid():N}.json");
         try
@@ -56,6 +56,7 @@ public class SettingsTests
             Assert.Equal("F10", s.Hotkeys.StopwatchStartStop);
             Assert.Equal("Shift+F10", s.Hotkeys.StopwatchNextRound);
             Assert.Equal("F7", s.Hotkeys.ToggleOverlay);
+            Assert.False(s.Streaming.WriteObsFiles);
         }
         finally
         {

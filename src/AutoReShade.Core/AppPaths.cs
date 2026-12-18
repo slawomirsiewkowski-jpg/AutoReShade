@@ -25,6 +25,9 @@ public sealed class AppPaths
     public string LogsDir => Path.Combine(DataDir, "logs");
     public string CapturesDir => Path.Combine(DataDir, "captures");
 
+    /// <summary>The current map's clock and name for OBS (only written when the user turns it on).</summary>
+    public string ObsDir => Path.Combine(DataDir, "obs");
+
     public static AppPaths CreateDefault() => new(
         Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "AutoReShade"),
         Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "AutoReShade", "runtime"));
