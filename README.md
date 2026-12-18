@@ -28,6 +28,7 @@ You never have to alt-tab or press anything during a match.
 - **Map variants.** Knows the newer layouts such as Coal Tower II, Shelter Woods II and Mount Ormond Resort II/III, so the right clock is shown.
 - **Manual fallback.** If a loading screen was missed, press the hotkey (or use the tray menu) and pick the map from a searchable list.
 - **Display mode check.** Warns you if the game runs in exclusive Fullscreen, where no overlay can be drawn, and tells you how to fix it.
+- **One-click updates.** AutoReShade checks GitHub for a new version when it starts and every few hours (it sends nothing about you). When one is out, click **Update** at the top of the window: it downloads the new version, checks it against GitHub's SHA-256 checksum and restarts. It never updates during a match.
 - **Everything is configurable.** Nothing is tied to one PC. The map list is a separate file, so new maps can be added without changing code.
 
 ## Requirements

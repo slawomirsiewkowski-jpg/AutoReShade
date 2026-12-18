@@ -1,0 +1,16 @@
+<UserControl x:Class="AutoReShade.Views.UpdateBanner"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             Visibility="Collapsed">
+    <Border Style="{StaticResource Card}" BorderBrush="{StaticResource AccentRed}" Margin="0" Padding="12,6">
+        <StackPanel Orientation="Horizontal">
+            <StackPanel VerticalAlignment="Center" Margin="0,0,12,0">
+                <TextBlock x:Name="TitleText" FontWeight="SemiBold" />
+                <TextBlock>
+                    <Hyperlink x:Name="NotesLink" Click="OnOpenReleaseNotes">What's new</Hyperlink>
+                </TextBlock>
+            </StackPanel>
+            <Button x:Name="UpdateButton" Content="Update" MinWidth="90" VerticalAlignment="Center" Click="OnUpdate" />
+        </StackPanel>
+    </Border>
+</UserControl>

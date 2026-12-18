@@ -43,6 +43,7 @@ public sealed class AppController : IDisposable
         Detection = new DetectionService(paths, () => Settings, Game, Catalog, () => Overlay.ScreenArea);
         Hotkeys = new HotkeyManager();
         Tray = new TrayIcon(ShowSettings, PickMap, ToggleOverlay, Exit);
+        Updates = new UpdateService(() => CurrentMap is not null && MatchEndedAt is null, Tray.ShowBalloon, Exit);
 
         _saveTimer.Tick += (_, _) => FlushSettings();
         Game.Changed += OnGameChanged;
@@ -70,6 +71,7 @@ public sealed class AppController : IDisposable
     public OverlayWindow Overlay { get; }
     public HotkeyManager Hotkeys { get; }
     public TrayIcon Tray { get; }
+    public UpdateService Updates { get; }
 
     public MapInfo? CurrentMap { get; private set; }
     public MapSource CurrentMapSource { get; private set; }
@@ -94,6 +96,7 @@ public sealed class AppController : IDisposable
         RegisterHotkeys();
         Game.Start();
         Detection.Start();
+        Updates.Start();
         SyncReShade();
         DisplayModeSetting = GameWindowSettings.Read();
 
@@ -426,6 +429,7 @@ public sealed class AppController : IDisposable
         Hotkeys.Dispose();
         Game.Dispose();
         Tray.Dispose();
+        Updates.Dispose();
         Overlay.Close();
     }
 }

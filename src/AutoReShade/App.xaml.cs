@@ -1,6 +1,7 @@
 using System.Windows;
 using System.Windows.Threading;
 using AutoReShade.Core;
+using AutoReShade.Core.Updates;
 using AutoReShade.Services;
 
 namespace AutoReShade;
@@ -9,6 +10,7 @@ public partial class App : Application
 {
     private const string InstanceMutexName = @"Local\AutoReShade.SingleInstance";
     private const string ShowEventName = @"Local\AutoReShade.ShowWindow";
+    private static readonly TimeSpan PreviousCopyTimeout = TimeSpan.FromSeconds(30);
 
     private Mutex? _instanceMutex;
     private EventWaitHandle? _showEvent;
@@ -18,7 +20,9 @@ public partial class App : Application
     {
         base.OnStartup(e);
 
+        var isUpdateRestart = e.Args.Any(a => a.Equals(UpdateService.UpdatedArgument, StringComparison.OrdinalIgnoreCase));
         _instanceMutex = new Mutex(initiallyOwned: true, InstanceMutexName, out var isFirst);
+        if (!isFirst && isUpdateRestart) isFirst = WaitForPreviousCopyToClose(_instanceMutex);
         if (!isFirst)
         {
             // Already running: ask the running copy to show its window, then quit.
@@ -38,6 +42,7 @@ public partial class App : Application
         paths.EnsureCreated();
         Log.Initialize(paths.LogsDir);
         Log.Info($"AutoReShade {typeof(App).Assembly.GetName().Version} starting");
+        if (Environment.ProcessPath is { } exePath) UpdateInstaller.CleanUpOldVersion(exePath);
 
         DispatcherUnhandledException += OnUnhandledException;
         AppDomain.CurrentDomain.UnhandledException += (_, args) => Log.Error("Unhandled exception", args.ExceptionObject as Exception);
@@ -47,6 +52,21 @@ public partial class App : Application
 
         var minimized = e.Args.Any(a => a.Equals("--minimized", StringComparison.OrdinalIgnoreCase)) || _controller.Settings.StartMinimized;
         _controller.Start(showWindow: !minimized);
+        if (isUpdateRestart) _controller.Tray.ShowBalloon("AutoReShade updated", $"You now have version {UpdateService.CurrentVersion.ToString(3)}.");
+    }
+
+    /// <summary>After an update the old copy is still closing; wait for it rather than quitting as a second instance.</summary>
+    private static bool WaitForPreviousCopyToClose(Mutex mutex)
+    {
+        try
+        {
+            return mutex.WaitOne(PreviousCopyTimeout);
+        }
+        catch (AbandonedMutexException)
+        {
+            // The old copy exited without releasing the mutex; it is ours now.
+            return true;
+        }
     }
 
     private void ListenForSecondInstance()

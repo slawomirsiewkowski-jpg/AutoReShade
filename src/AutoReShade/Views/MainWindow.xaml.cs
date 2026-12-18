@@ -33,6 +33,7 @@ public partial class MainWindow : Window
         RefreshPresetFiles();
         UpdateStatus();
         _app.StateChanged += UpdateStatus;
+        UpdateBannerPanel.Attach(_app.Updates);
         IsVisibleChanged += (_, _) =>
         {
             if (!IsVisible) return;
