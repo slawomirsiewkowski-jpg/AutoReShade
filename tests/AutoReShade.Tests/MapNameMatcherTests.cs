@@ -22,6 +22,7 @@ public class MapNameMatcherTests
     [InlineData("SHELTER WOODS Il", "shelter-woods-ii")]
     [InlineData("MOUNT ORMOND RESORT III", "mount-ormond-resort-iii")]
     [InlineData("SANCTUM OF WRATH II", "sanctum-of-wrath-ii")]
+    [InlineData("HARTSHORNE MALL", "hartshorne-mall")]
     public void ReadsCleanNames(string line, string expected) => Assert.Equal(expected, Detect(line));
 
     [Theory]
@@ -59,6 +60,7 @@ public class MapNameMatcherTests
     {
         Assert.Equal("coal-tower", Detect("THE MACMILLAN ESTATE - COAL TOWER"));
         Assert.Equal("lampkin-lane", Detect("HADDONFIELD  LAMPKIN LANE"));
+        Assert.Equal("hartshorne-mall", Detect("THE SUBDIVISIONS - HARTSHORNE MALL"));
     }
 
     [Fact]
@@ -83,6 +85,7 @@ public class MapNameMatcherTests
     [InlineData("Wieza Weglowa", "coal-tower")]
     [InlineData("Przedszkole w Badham III", "badham-preschool-iii")]
     [InlineData("KOHLELAGER", "coal-tower")]
+    [InlineData("HARTSHORNE-EINKAUFSZENTRUM", "hartshorne-mall")]
     public void ReadsOtherGameLanguages(string line, string expected) => Assert.Equal(expected, Detect(line));
 
     [Fact]

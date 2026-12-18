@@ -1583,6 +1583,24 @@
           }
         }
       ]
+    },
+    {
+      "id": "the-subdivisions",
+      "names": {
+        "en": "The Subdivisions",
+        "de": "Die Vorstadtsiedlungen",
+        "es": "Las Subdivisiones"
+      },
+      "maps": [
+        {
+          "id": "hartshorne-mall",
+          "names": {
+            "en": "Hartshorne Mall",
+            "de": "Hartshorne-Einkaufszentrum",
+            "es": "Centro Comercial Hartshorne"
+          }
+        }
+      ]
     }
   ]
 }
