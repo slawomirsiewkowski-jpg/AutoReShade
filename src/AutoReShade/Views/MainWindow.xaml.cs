@@ -38,6 +38,7 @@ public partial class MainWindow : Window
         StopwatchTabPanel.Attach(_app);
         StreamingTabPanel.Attach(_app);
         LanguagePickerPanel.Attach(_app);
+        StatsTabPanel.Attach(_app);
         IsVisibleChanged += (_, _) =>
         {
             if (!IsVisible) return;

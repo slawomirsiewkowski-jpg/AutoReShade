@@ -4,6 +4,7 @@ using System.Windows.Interop;
 using System.Windows.Threading;
 using AutoReShade.Core;
 using AutoReShade.Core.Game;
+using AutoReShade.Core.History;
 using AutoReShade.Core.Localization;
 using AutoReShade.Core.Maps;
 using AutoReShade.Core.ReShade;
@@ -49,6 +50,8 @@ public sealed class AppController : IDisposable
         Detection = new DetectionService(paths, () => Settings, Game, Catalog, () => Overlay.ScreenArea);
         Hotkeys = new HotkeyManager();
         Tray = new TrayIcon(ShowSettings, PickMap, ToggleOverlay, Exit);
+        HistoryStore = new HistoryStore(paths.HistoryFile);
+        History = new HistoryRecorder(HistoryStore, () => DateTime.Now);
         Obs = new ObsOutputService(new ObsOutputWriter(paths.ObsDir), () => Settings);
         Stopwatch = new StopwatchService(() => Settings, Game, CurrentMonitor, SettingsChanged);
         Updates = new UpdateService(() => CurrentMap is not null && MatchEndedAt is null, Tray.ShowBalloon, Exit);
@@ -58,6 +61,7 @@ public sealed class AppController : IDisposable
         Game.Tick += OnTick;
         Detection.MapConfirmed += map => Dispatch(() => SelectMap(map, MapSource.Detected));
         Detection.MatchEnded += () => Dispatch(EndMatch);
+        Stopwatch.RoundSaved += time => History.RoundSaved(CurrentMap?.Id, time);
         Detection.FrameProcessed += _ => Dispatch(RaiseStateChanged);
         Presets.StateChanged += RaiseStateChanged;
         Overlay.Adjusted += OnOverlayAdjusted;
@@ -83,6 +87,8 @@ public sealed class AppController : IDisposable
     public UpdateService Updates { get; }
     public StopwatchService Stopwatch { get; }
     public ObsOutputService Obs { get; }
+    public HistoryStore HistoryStore { get; }
+    public HistoryRecorder History { get; }
 
     public MapInfo? CurrentMap { get; private set; }
     public MapSource CurrentMapSource { get; private set; }
@@ -131,6 +137,7 @@ public sealed class AppController : IDisposable
 
         var clock = Settings.ResolveClock(map);
         Obs.Update(map, clock);
+        History.MapSelected(map.Id, map.RealmId);
         if (!Overlay.SetClock(clock) && clock is not null)
             Tray.ShowBalloon(Loc.T("Tray.ClockMissingTitle"), Loc.F("Tray.ClockMissingText", map.DisplayName, clock));
         if (Settings.Overlay.ShowMapNameNotification)
@@ -151,6 +158,7 @@ public sealed class AppController : IDisposable
         MatchEndedAt = DateTime.Now;
         Overlay.SetClock(null);
         Obs.Update(null, null);
+        History.MatchEnded();
         if (Settings.PresetSwitchingEnabled)
             Presets.Request(Settings.ResolveAfterMatchPreset());
         Tray.SetTooltip(Loc.T("Tray.MatchOverTooltip"));
@@ -265,6 +273,7 @@ public sealed class AppController : IDisposable
         if (!previous.IsRunning && current.IsRunning)
         {
             Log.Info("Dead by Daylight started");
+            History.GameStarted();
             // ReShade starts with its own last preset, and the first map must be detected again.
             Presets.Reset();
             Detection.SetCurrentMap(null);
@@ -275,6 +284,7 @@ public sealed class AppController : IDisposable
         else if (previous.IsRunning && !current.IsRunning)
         {
             Log.Info("Dead by Daylight closed");
+            History.GameClosed();
             Presets.Reset();
             DisplayModeSetting = GameWindowSettings.Read();
         }
@@ -440,6 +450,7 @@ public sealed class AppController : IDisposable
         Tray.Dispose();
         Updates.Dispose();
         Stopwatch.Dispose();
+        History.Close();
         Overlay.Close();
     }
 }

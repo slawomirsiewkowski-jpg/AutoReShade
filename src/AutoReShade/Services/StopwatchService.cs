@@ -41,9 +41,17 @@ public sealed class StopwatchService : IDisposable
     /// <summary>Raised when rounds or the move mode change, for the stopwatch tab.</summary>
     public event Action? Changed;
 
+    /// <summary>Raised when "next round" saved a round, with its time.</summary>
+    public event Action<TimeSpan>? RoundSaved;
+
     public void StartStop() => Apply(Watch.StartStop);
 
-    public void NextRound() => Apply(Watch.NextRound);
+    public void NextRound()
+    {
+        var savedBefore = Watch.Rounds.Count;
+        Apply(Watch.NextRound);
+        if (Watch.Rounds.Count > savedBefore) RoundSaved?.Invoke(Watch.Rounds[^1]);
+    }
 
     public void Reset() => Apply(Watch.Reset);
 

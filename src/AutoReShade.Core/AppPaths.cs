@@ -31,6 +31,9 @@ public sealed class AppPaths
     /// <summary>Extra app languages ("xx.json") or changes to the built-in ones.</summary>
     public string LanguagesDir => Path.Combine(DataDir, "languages");
 
+    /// <summary>Play history for the statistics tab (matches, sessions, 1v1 rounds).</summary>
+    public string HistoryFile => Path.Combine(DataDir, "history.jsonl");
+
     public static AppPaths CreateDefault() => new(
         Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "AutoReShade"),
         Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "AutoReShade", "runtime"));

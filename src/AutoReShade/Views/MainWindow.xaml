@@ -211,6 +211,11 @@
                 <local:StopwatchTab x:Name="StopwatchTabPanel" />
             </TabItem>
 
+            <!-- ============================== STATISTICS -->
+            <TabItem Header="{loc:T Tabs.Stats}">
+                <local:StatsTab x:Name="StatsTabPanel" />
+            </TabItem>
+
             <!-- ============================== HOTKEYS -->
             <TabItem Header="{loc:T Tabs.Hotkeys}">
                 <StackPanel Margin="8,4,16,8" MaxWidth="820" HorizontalAlignment="Left">

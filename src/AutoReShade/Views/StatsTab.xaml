@@ -1,0 +1,78 @@
+<UserControl x:Class="AutoReShade.Views.StatsTab"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:loc="clr-namespace:AutoReShade.Localization">
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <StackPanel Margin="8,4,16,8" MaxWidth="900" HorizontalAlignment="Left">
+            <DockPanel Margin="0,12,0,4" LastChildFill="False">
+                <TextBlock Text="{loc:T Stats.Period}" VerticalAlignment="Center" Margin="0,0,8,0" DockPanel.Dock="Left" />
+                <ComboBox x:Name="PeriodBox" Width="180" DockPanel.Dock="Left" SelectionChanged="OnPeriodChanged">
+                    <ComboBoxItem Content="{loc:T Stats.Today}" />
+                    <ComboBoxItem Content="{loc:T Stats.Week}" />
+                    <ComboBoxItem Content="{loc:T Stats.All}" />
+                </ComboBox>
+                <Button Content="{loc:T Stats.Export}" Click="OnExport" DockPanel.Dock="Right" />
+            </DockPanel>
+            <TextBlock Style="{StaticResource Hint}" Text="{loc:T Stats.Hint}" />
+
+            <Grid Margin="0,8,0,0">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+                <Border Grid.Column="0" Style="{StaticResource Card}" Margin="0,0,6,0">
+                    <StackPanel>
+                        <TextBlock Text="{loc:T Stats.Matches}" FontSize="11" Opacity="0.6" FontWeight="SemiBold" />
+                        <TextBlock x:Name="MatchesText" FontSize="15" FontWeight="SemiBold" />
+                        <TextBlock x:Name="MatchLengthText" Opacity="0.8" />
+                        <TextBlock x:Name="MatchRangeText" Opacity="0.8" />
+                    </StackPanel>
+                </Border>
+                <Border Grid.Column="1" Style="{StaticResource Card}" Margin="6,0,0,0">
+                    <StackPanel>
+                        <TextBlock Text="{loc:T Stats.PlayTime}" FontSize="11" Opacity="0.6" FontWeight="SemiBold" />
+                        <TextBlock x:Name="PlayTimeText" FontSize="15" FontWeight="SemiBold" />
+                        <TextBlock x:Name="PerHourText" Opacity="0.8" />
+                        <TextBlock x:Name="BusiestHourText" Opacity="0.8" />
+                    </StackPanel>
+                </Border>
+            </Grid>
+
+            <TextBlock Style="{StaticResource SectionTitle}" Text="{loc:T Stats.Maps}" />
+            <ListView x:Name="MapsList" MaxHeight="320">
+                <ListView.View>
+                    <GridView>
+                        <GridViewColumn Header="{loc:T Stats.ColumnMap}" DisplayMemberBinding="{Binding Name}" Width="280" />
+                        <GridViewColumn Header="{loc:T Stats.ColumnMatches}" DisplayMemberBinding="{Binding Matches}" Width="90" />
+                        <GridViewColumn Header="{loc:T Stats.ColumnAverage}" DisplayMemberBinding="{Binding Average}" Width="100" />
+                        <GridViewColumn Header="{loc:T Stats.ColumnLongest}" DisplayMemberBinding="{Binding Longest}" Width="110" />
+                        <GridViewColumn Header="{loc:T Stats.ColumnShortest}" DisplayMemberBinding="{Binding Shortest}" Width="110" />
+                    </GridView>
+                </ListView.View>
+            </ListView>
+
+            <TextBlock Style="{StaticResource SectionTitle}" Text="{loc:T Stats.Realms}" />
+            <ListView x:Name="RealmsList" MaxHeight="260">
+                <ListView.View>
+                    <GridView>
+                        <GridViewColumn Header="{loc:T Stats.ColumnRealm}" DisplayMemberBinding="{Binding Name}" Width="280" />
+                        <GridViewColumn Header="{loc:T Stats.ColumnMatches}" DisplayMemberBinding="{Binding Matches}" Width="90" />
+                    </GridView>
+                </ListView.View>
+            </ListView>
+
+            <TextBlock Style="{StaticResource SectionTitle}" Text="{loc:T Stats.Duels}" />
+            <TextBlock Style="{StaticResource Hint}" Text="{loc:T Stats.DuelsHint}" />
+            <ListView x:Name="DuelsList" MaxHeight="260">
+                <ListView.View>
+                    <GridView>
+                        <GridViewColumn Header="{loc:T Stats.ColumnMap}" DisplayMemberBinding="{Binding Name}" Width="280" />
+                        <GridViewColumn Header="{loc:T Stats.ColumnRounds}" DisplayMemberBinding="{Binding Rounds}" Width="90" />
+                        <GridViewColumn Header="{loc:T Stats.ColumnLongest}" DisplayMemberBinding="{Binding Longest}" Width="110" />
+                        <GridViewColumn Header="{loc:T Stats.ColumnShortest}" DisplayMemberBinding="{Binding Shortest}" Width="110" />
+                    </GridView>
+                </ListView.View>
+            </ListView>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

@@ -25,6 +25,7 @@ You never have to alt-tab or press anything during a match.
 - **Map clock overlay.** Your own clock images, shown above the game. You can change their size, opacity and position. Mouse clicks pass through the overlay, and it can stay hidden whenever the game is not the active window.
 - **Clears up after the match.** As soon as the results screen or the lobby appears, the clock disappears until the next map loads, and ReShade switches back to your default preset (you can turn that off).
 - **1v1 stopwatch.** A big stopwatch above the game for 1v1s (the game has no timer for them). Start/stop it with a hotkey, save each round with another, and it shows how much longer or shorter the latest round was. Mouse clicks pass through it.
+- **Statistics.** Your most played maps and realms, how long matches last (also per map), your play time and matches per hour, and your 1v1 records per map - for today, the last 7 days or all time. Export everything to Excel (CSV). Kept only on your computer.
 - **Clock for your stream.** Optionally saves the current map's clock and name as files that OBS shows to your viewers and updates by itself (see [Streaming with OBS](#streaming-with-obs)).
 - **Hotkeys.** Show/hide the clock, move/resize the overlay, choose a map by hand, control the stopwatch.
 - **Map variants.** Knows the newer layouts such as Coal Tower II, Shelter Woods II and Mount Ormond Resort II/III, so the right clock is shown.
